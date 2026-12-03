@@ -221,88 +221,58 @@ a { color: inherit; }
   color: var(--muted);
 }
 
-/* ── 重叠样例:多段视频叠成一个位置 ─────────────────────── */
+/* ── 样例切换:标签在画面之外,视频只占一个位置 ───────────── */
 
-/* 露边的两张“底牌”用白纸 + 细线,和页面同一套材料 */
-.deck { margin-top: 1.25rem; }
+.samples { margin-top: 1.25rem; }
 
-.deck__stage {
-  position: relative;
-  aspect-ratio: 2 / 1;
-  margin: 0 12px 12px 0;
+/* 标签一行排开,放在视频上方、左对齐 */
+.samples__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  margin: 0 0 0.5rem;
 }
 
-.deck__stage::before,
-.deck__stage::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  pointer-events: none;
+.samples__tab {
+  margin: 0;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 120ms ease;
 }
 
-.deck__stage::before { top: 6px;  left: 6px;  right: -6px;  bottom: -6px; }
-.deck__stage::after  { top: 12px; left: 12px; right: -12px; bottom: -12px; }
+.samples__tab:hover { color: var(--ink); }
 
-.deck__slide {
+.samples__tab.is-active {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--ink);
+}
+
+.samples__stage { position: relative; }
+
+.samples__stage--2x1  { aspect-ratio: 2 / 1; }
+.samples__stage--16x9 { aspect-ratio: 16 / 9; }
+
+/* 画面本身不做叠放装饰:切换是直接的,同一时刻只露出一段 */
+.samples__slide {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  opacity: 0;
   visibility: hidden;
-  transition: opacity 200ms ease, visibility 0s linear 200ms;
 }
 
-.deck__slide.is-active {
-  z-index: 2;
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 200ms ease;
-}
+.samples__slide.is-active { visibility: visible; }
 
-.deck__slide .reel { width: 100%; height: 100%; }
-
-/* 左上角的样例切换:只占视频一角,不挡画面主体 */
-.deck__switch {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0.28rem 0.55rem;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 3px;
-  background: rgba(20, 22, 26, 0.62);
-  color: #fff;
-  font-family: var(--sans);
-  font-size: 0.75rem;
-  line-height: 1.4;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.deck__switch:hover {
-  background: rgba(20, 22, 26, 0.82);
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.deck__switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-
-.deck__switch b { font-weight: 600; }
-
-.deck__go {
-  font-size: 0.8125rem;
-  line-height: 1;
-  opacity: 0.7;
-}
+.samples__slide .reel { width: 100%; height: 100%; }
 
 /* ── 区块 ──────────────────────────────────────────────── */
 
@@ -555,9 +525,6 @@ a { color: inherit; }
 
 @media (max-width: 680px) {
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .deck__stage { margin: 0 8px 8px 0; }
-  .deck__stage::before { top: 4px; left: 4px; right: -4px; bottom: -4px; }
-  .deck__stage::after  { top: 8px; left: 8px; right: -8px; bottom: -8px; }
   .compare, .compare--3 { grid-template-columns: minmax(0, 1fr); }
   .case { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
   .case .slot--thumb { aspect-ratio: 16 / 9; }
