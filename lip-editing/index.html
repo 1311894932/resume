@@ -67,15 +67,30 @@
       </p>
     </div>
 
-    <!-- 一阶段输出:三条 1024×512 的对比片段,竖排保证看得清口型 -->
-    <div class="compare compare--1">
-      <video class="reel reel--2x1" src="media/stage1-1.mp4"
-             controls muted loop playsinline preload="metadata"></video>
-      <video class="reel reel--2x1" src="media/stage1-2.mp4"
-             controls muted loop playsinline preload="metadata"></video>
-      <video class="reel reel--2x1" src="media/stage1-3.mp4"
-             controls muted loop playsinline preload="metadata"></video>
+    <!-- 一阶段输出:三条 1024×512 的对比片段,叠成一摞,只占一个位置;
+         左上角按钮切换样例(Shift/← 回到上一个) -->
+    <div class="deck" data-deck>
+      <div class="deck__stage">
+        <div class="deck__slide is-active">
+          <video class="reel reel--2x1" src="media/stage1-1.mp4"
+                 controls muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="deck__slide" inert aria-hidden="true">
+          <video class="reel reel--2x1" src="media/stage1-2.mp4"
+                 controls muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="deck__slide" inert aria-hidden="true">
+          <video class="reel reel--2x1" src="media/stage1-3.mp4"
+                 controls muted loop playsinline preload="metadata"></video>
+        </div>
+        <button class="deck__switch" type="button" data-deck-switch
+                aria-label="切换样例,当前第 1 个,共 3 个" title="切换样例(Shift + 点击回到上一个)">
+          <span>样例 <b data-deck-index>01</b> / 03</span>
+          <span class="deck__go" aria-hidden="true">↻</span>
+        </button>
+      </div>
     </div>
+    <p class="caption">三组对照片段重叠为一处,点击左上角切换。</p>
 
     <h3 class="sub">2.2 stage-2 training</h3>
     <div class="prose">
@@ -134,6 +149,73 @@
   </footer>
 
 </main>
+
+<script>
+(function () {
+  var decks = document.querySelectorAll('[data-deck]');
+
+  Array.prototype.forEach.call(decks, function (deck) {
+    var slides = Array.prototype.slice.call(deck.querySelectorAll('.deck__slide'));
+    var switchBtn = deck.querySelector('[data-deck-switch]');
+    var counter = deck.querySelector('[data-deck-index]');
+    if (!switchBtn || slides.length < 2) return;
+
+    var current = 0;
+    slides.forEach(function (slide, i) {
+      if (slide.classList.contains('is-active')) current = i;
+    });
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    function label() {
+      return '切换样例,当前第 ' + (current + 1) + ' 个,共 ' + slides.length + ' 个';
+    }
+
+    function show(next) {
+      if (next === current) return;
+
+      var previous = slides[current];
+      var previousVideo = previous.querySelector('video');
+      var wasPlaying = previousVideo && !previousVideo.paused;
+      if (previousVideo) previousVideo.pause();
+
+      previous.classList.remove('is-active');
+      previous.setAttribute('inert', '');
+      previous.setAttribute('aria-hidden', 'true');
+
+      current = next;
+      var slide = slides[current];
+      slide.classList.add('is-active');
+      slide.removeAttribute('inert');
+      slide.removeAttribute('aria-hidden');
+
+      if (counter) counter.textContent = pad(current + 1);
+      switchBtn.setAttribute('aria-label', label());
+
+      var video = slide.querySelector('video');
+      if (video && wasPlaying) {
+        var played = video.play();
+        if (played && typeof played.catch === 'function') played.catch(function () {});
+      }
+    }
+
+    switchBtn.addEventListener('click', function (event) {
+      var step = event.shiftKey ? -1 : 1;
+      show((current + step + slides.length) % slides.length);
+    });
+
+    switchBtn.addEventListener('keydown', function (event) {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      var step = event.key === 'ArrowRight' ? 1 : -1;
+      show((current + step + slides.length) % slides.length);
+    });
+
+    if (counter) counter.textContent = pad(current + 1);
+    switchBtn.setAttribute('aria-label', label());
+  });
+})();
+</script>
 
 </body>
 </html>
