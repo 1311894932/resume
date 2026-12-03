@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>单步视频超分 — [你的名字]</title>
+<meta name="description" content="一步生成到 4K 的视频超分:二阶段训练与鉴别器重建。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='7' y='12' width='2' height='8'/%3E%3Crect x='15' y='9' width='2' height='14'/%3E%3Crect x='23' y='12' width='2' height='8'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../style.css" />
+</head>
+
+<body>
+
+<header class="wrap casehead">
+  <a class="back" href="../index.html">← 全部案例</a>
+  <h1 class="case-title">单步视频超分</h1>
+  <p class="case-claim">
+    一步把低清视频生成到 4K。单帧锐度与开源 SOTA 持平、优于商用 Topaz,
+    时序连贯性优于二者,在生成速度、画面锐度、时序连贯三者之间取到平衡。
+  </p>
+  <div class="metrics">
+    <div>
+      <div class="metric__value">3500+</div>
+      <div class="metric__label">4K 训练视频,另有 300+ 4K 图像</div>
+    </div>
+    <div>
+      <div class="metric__value">13k step</div>
+      <div class="metric__label">一阶段收敛,并暴露出"没有纹理"</div>
+    </div>
+    <div>
+      <div class="metric__value">1300 iter</div>
+      <div class="metric__label">鉴别器还能维持判别的临界点</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ── 对照 ───────────────────────────────────────────── -->
+  <section class="sec">
+    <h2 class="sec__title">对照</h2>
+
+    <!-- 第一组:swiftvr.mp4 / topaz.mp4 / stage3_crop_1300_..._infra.mp4 -->
+    <div class="compare compare--3">
+      <div>
+        <div class="slot slot--reel">swiftvr</div>
+        <p class="compare__label">开源基线</p>
+      </div>
+      <div>
+        <div class="slot slot--reel">Topaz</div>
+        <p class="compare__label">商用</p>
+      </div>
+      <div>
+        <div class="slot slot--reel">本方法</div>
+        <p class="compare__label">单步 4K</p>
+      </div>
+    </div>
+    <p class="caption">单帧锐度持平开源 SOTA、优于 Topaz;时序连贯性优于二者,也不会呈现二维平面感。</p>
+
+    <!-- 第二组:00006_half_blur.mp4 / Topaz_00006.mp4 / stage3_crop_1000_..._scene006.mp4 -->
+    <div class="compare compare--3" style="margin-top: 1.8rem;">
+      <div>
+        <div class="slot slot--reel">输入</div>
+        <p class="compare__label">低清原片</p>
+      </div>
+      <div>
+        <div class="slot slot--reel">Topaz</div>
+        <p class="compare__label">商用</p>
+      </div>
+      <div>
+        <div class="slot slot--reel">本方法</div>
+        <p class="compare__label">单步 4K</p>
+      </div>
+    </div>
+    <p class="caption">时序一致、锐度和细节足够高,但不显平面。</p>
+  </section>
+
+  <!-- ── 难点 ───────────────────────────────────────────── -->
+  <section class="sec">
+    <h2 class="sec__title">难点在两组互相拉扯的指标</h2>
+    <div class="prose">
+      <p>
+        单步超分要在一次前向里把低清变成 4K,同时满足两件互相拉扯的事:
+        <strong>单帧要锐</strong>,<strong>相邻帧之间要连贯</strong>。
+        只顾锐度很容易得到"二维平面感"——纹理很硬,但一动就露馅;
+        只顾连贯又会糊回低清。这也是后面所有取舍的主线。
+      </p>
+    </div>
+  </section>
+
+  <!-- ── 数据 ───────────────────────────────────────────── -->
+  <section class="sec">
+    <h2 class="sec__title">数据</h2>
+    <div class="prose">
+      <p>
+        在开源视频超分数据集 ultravideo、hq-vsr,以及图像 4K 开源数据 LIU4K-v2 的基础上,
+        经<strong>美学、抖动、光流</strong>三重过滤(流水线参考 dove 论文中的描述),
+        得到 4K 分辨率视频 3500+ 样本、4K 图像 300+ 样本。
+        考虑到该系列论文所述的数据量,没有再做额外补充。
+      </p>
+    </div>
+  </section>
+
+  <!-- ── 两阶段 ─────────────────────────────────────────── -->
+  <section class="sec">
+    <h2 class="sec__title">两阶段:先在 latent 上算,再回 pixel 修</h2>
+    <div class="prose">
+      <p>
+        参考单步式超分的 dove、swiftvr 等工作,采用二阶段训练。
+      </p>
+    </div>
+
+    <h3 class="sub">一阶段:latent 上算 MSE</h3>
+    <div class="prose">
+      <p>
+        把 lq 视为 x0、hq 视为 x1,直接在 latent 上算 MSE。训练 13k step 后发现一个典型问题:
+        <strong>锐度上来了,但画面非常光滑,几乎没有生成出纹理</strong>,看着不自然。
+      </p>
+    </div>
+
+    <h3 class="sub">二阶段:decode 回 pixel space,加对抗</h3>
+    <div class="prose">
+      <p>
+        二阶段需要 decode 到 pixel space 优化细节,做法分加 GAN 和不加 GAN 两种。
+        对比之后,加 GAN loss 的版本在锐度和细节上都高出很多,于是决定加。
+        整个方案里最难的一块,就出在这一步。
+      </p>
+    </div>
+  </section>
+
+  <!-- ── 鉴别器 ─────────────────────────────────────────── -->
+  <section class="sec">
+    <h2 class="sec__title">鉴别器一直崩,最后靠"不自己训"解决</h2>
+
+    <div class="ledger">
+
+      <div class="entry">
+        <p class="entry__name">自制鉴别器:VGG 多尺度特征 + 3D 卷积,想照顾时序</p>
+        <div class="row">
+          <span class="row__key">做法</span>
+          <p class="row__val">
+            考虑到视频要时序连贯,用 VGG 提多尺度特征、额外加 3D 卷积层,权重从 0 初始化,
+            希望鉴别器能对时间维也有判断力。
+          </p>
+        </div>
+        <div class="row">
+          <span class="row__key">现象</span>
+          <p class="row__val">
+            不管怎么调学习率、batch size、交替更新频率、鉴别器预热、多尺度层,
+            还是加 R1 gradient、把 decoder 一起联合训练——
+            <strong>只要 G 开始接收对抗损失,鉴别器很快就崩</strong>,
+            对 real / fake 的判别概率始终落在 50% 附近。
+          </p>
+        </div>
+        <div class="row">
+          <span class="row__key">判断</span>
+          <p class="row__val">
+            这不是超参问题。G 相对 D 的<strong>参数量过大</strong>,
+            它能很轻松地找到 D 的漏洞,所以再怎么调预热和更新频率都只是在拖崩溃的时间。
+          </p>
+        </div>
+      </div>
+
+      <div class="entry">
+        <p class="entry__name">换成 Real-ESRGAN 的开源鉴别器,直接对单帧做对抗</p>
+        <div class="row">
+          <span class="row__key">做法</span>
+          <p class="row__val">
+            放弃自研,直接用 Real-ESRGAN 的开源鉴别器:它是<strong>对抗训练结束后的权重</strong>、
+            UNet 架构,所以可以直接对单帧做对抗,不需要再陪它从头学。
+          </p>
+        </div>
+        <div class="row">
+          <span class="row__key">效果</span>
+          <p class="row__val">
+            这个鉴别器能维持对 real / fake <strong>0.55 / 0.45</strong> 的判断能力大约 2000 iter,
+            最后取 <strong>1300 iter</strong> 作为终版权重。
+          </p>
+        </div>
+        <div class="row">
+          <span class="row__key">代价</span>
+          <p class="row__val">
+            判断时序连贯这件事,从鉴别器这边彻底放弃了,交给训练目标本身去保证。
+            这是我在<strong>锐度</strong>和<strong>可控性</strong>之间做的一次明确取舍。
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── resize vs crop ─────────────────────────────────── -->
+  <section class="sec">
+    <h2 class="sec__title">4K 数据是 resize 还是 crop</h2>
+    <div class="prose">
+      <p>
+        resize 能保留完整的全局信息——景深、空间关系都在;crop 没有这些,
+        而且 crop 训练可能让模型<strong>不分前景背景,一律往高清方向生成</strong>,结果会缺美感。
+      </p>
+      <p>
+        但 resize 会把原 4K 的细节纹理压掉,而我们的数据里本来就包含模糊背景,
+        所以损失这部分也就不那么可惜。最终选择 crop。
+      </p>
+    </div>
+  </section>
+
+  <!-- ── 结果 ───────────────────────────────────────────── -->
+  <section class="sec">
+    <h2 class="sec__title">结果</h2>
+    <div class="prose">
+      <p>
+        单帧锐度与开源 SOTA 持平、优于商用 Topaz;时序连贯性优于二者。
+        三者——生成速度、画面锐度、时序连贯——的平衡点落在了单步方案上。
+      </p>
+    </div>
+  </section>
+
+  <nav class="pager">
+    <a href="../lip-editing/index.html">← 上一个:嘴型编辑</a>
+    <a href="../distillation/index.html">下一个:少步蒸馏 →</a>
+  </nav>
+
+  <footer class="footer">
+    <span>[you@example.com]</span>
+    <span>最后更新 2026.12</span>
+  </footer>
+
+</main>
+
+</body>
+</html>

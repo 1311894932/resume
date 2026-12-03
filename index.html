@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>[你的名字] — 视频生成模型训练与后训练</title>
+<meta name="description" content="视频生成模型的后训练工作案例:嘴型编辑、单步视频超分、少步蒸馏、换脸。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='7' y='12' width='2' height='8'/%3E%3Crect x='15' y='9' width='2' height='14'/%3E%3Crect x='23' y='12' width='2' height='8'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+
+<!--
+  ───────────────────────────────────────────────────────────
+  总览页。四个案例各有独立页面,放在同名的文件夹里。
+
+  上线:
+    1. 仓库名必须恰好是  <你的用户名>.github.io
+    2. 把这一整个目录(index.html、style.css 和四个文件夹)
+       一起传到 main 分支根目录
+    3. Settings → Pages → Source: Deploy from a branch
+       Branch 选 main,目录选 / (root),保存
+
+  需要替换的地方都用方括号标了。
+  ───────────────────────────────────────────────────────────
+-->
+
+</head>
+
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1 class="name">[你的名字]</h1>
+    <p class="tagline">视频生成模型 · 训练与后训练</p>
+    <p class="bio">
+      我在 [公司 / 团队] 做视频生成模型的训练:数据构造、多阶段训练、蒸馏加速。
+      下面四个是我做的主要工作,每个页面都写清了做法、在哪一步卡住、以及后来怎么改的。
+    </p>
+    <ul class="links">
+      <li><a href="mailto:[you@example.com]">Email</a></li>
+      <li><a href="https://github.com/[你的用户名]">GitHub</a></li>
+      <li><a href="[简历 PDF 链接]">CV</a></li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="sec" id="work">
+    <h2 class="sec__title">做过的事</h2>
+
+    <div class="cases">
+
+      <a class="case" href="lip-editing/index.html">
+        <div class="slot slot--thumb">对照视频缩略图 16:10</div>
+        <div>
+          <h3 class="case__title">嘴型编辑</h3>
+          <p class="case__claim">
+            给一段现成的视频和一条新音频,把人物口型改成与新音频同步,人物 ID、背景和镜头运动保持不变。
+          </p>
+          <p class="case__tags">二阶段训练 · 反向配对数据 · wav2vec2 音频特征</p>
+        </div>
+      </a>
+
+      <a class="case" href="super-resolution/index.html">
+        <div class="slot slot--thumb">对照视频缩略图 16:10</div>
+        <div>
+          <h3 class="case__title">单步视频超分</h3>
+          <p class="case__claim">
+            一步把低清视频生成到 4K。单帧锐度对齐开源 SOTA、优于商用 Topaz,时序连贯性优于二者,
+            在速度、锐度、连贯三者间取平衡。
+          </p>
+          <p class="case__tags">二阶段训练 · latent MSE → pixel GAN · 鉴别器重建</p>
+        </div>
+      </a>
+
+      <a class="case" href="distillation/index.html">
+        <div class="slot slot--thumb">对照视频缩略图 16:10</div>
+        <div>
+          <h3 class="case__title">少步蒸馏</h3>
+          <p class="case__claim">
+            把多步超分蒸馏成 4 步,细节少量损耗,整体加速约 2.8 倍。
+            时间步分配不是照搬默认值,而是先看 teacher 的去噪轨迹再定。
+          </p>
+          <p class="case__tags">DMD2 · 去噪轨迹可视化 · shift 调度</p>
+        </div>
+      </a>
+
+      <a class="case" href="face-swap/index.html">
+        <div class="slot slot--thumb">对照视频缩略图 16:10</div>
+        <div>
+          <h3 class="case__title">换脸</h3>
+          <p class="case__claim">
+            用一张参考图替换视频中的人物 ID,保留原视频的人物动作与运镜,
+            效果优于 SD2.5 多次抽卡的最优结果。
+          </p>
+          <p class="case__tags">反转配对数据 · LoRA 到 SFT · addguide 改 RoPE 做柔性锚点</p>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <section class="sec" id="stack">
+    <h2 class="sec__title">技术栈</h2>
+    <div class="prose">
+      <p>
+        视频扩散模型的训练与调优:多阶段训练流程设计、LoRA 与 SFT、对抗训练(GAN loss 与鉴别器选择)、
+        DMD2 蒸馏、跨模态条件注入与 RoPE 改造。
+      </p>
+      <p>
+        数据侧:视频数据集爬取与多重过滤(美学、抖动、光流)、人物 ID 聚类、成对数据的构造与反转、
+        伪数据对挖掘。
+      </p>
+      <p>
+        音频侧:wav2vec2 时序特征提取与融合方式选择。
+      </p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>[you@example.com]</span>
+    <span>最后更新 2026.12</span>
+  </footer>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,476 @@
+/* ─────────────────────────────────────────────────────────────
+   五个页面共用这一份样式。改一处,全站一致。
+   界面本身完全无彩色,唯一的颜色来自视频画面。
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --paper:     #ffffff;
+  --ink:       #14161a;
+  --muted:     #565c66;
+  --faint:     #8b919a;
+  --rule:      #e2e5e9;
+  --slot-bg:   #f3f4f6;
+  --slot-line: #cfd4da;
+
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --display: "Charter", "Iowan Old Style", Georgia, "PingFang SC",
+             "Hiragino Sans GB", "Microsoft YaHei", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--ink); color: #fff; }
+
+img, video, iframe { display: block; max-width: 100%; }
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ── 栅格 ───────────────────────────────────────────────── */
+
+.wrap {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 2rem);
+}
+
+.wrap--wide { max-width: 960px; }
+
+/* ── 页头(总览页) ──────────────────────────────────────── */
+
+.masthead { padding-top: clamp(3.5rem, 9vw, 6.5rem); }
+
+.name {
+  font-family: var(--display);
+  font-size: clamp(2.1rem, 5.2vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  margin: 0;
+}
+
+.tagline {
+  margin: 0.9rem 0 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.bio {
+  margin: 1.5rem 0 0;
+  max-width: 60ch;
+  font-size: 1rem;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+.links a, .textlink {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #c9ced5;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 120ms ease;
+}
+
+.links a:hover, .textlink:hover { text-decoration-color: var(--ink); }
+
+/* ── 案例页页头 ────────────────────────────────────────── */
+
+.casehead { padding-top: clamp(2.5rem, 6vw, 4rem); }
+
+.back {
+  display: inline-block;
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.back:hover { color: var(--ink); }
+
+.case-title {
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 4.4vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 1.6rem 0 0;
+}
+
+.case-claim {
+  margin: 0.9rem 0 0;
+  max-width: 56ch;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+/* ── 关键指标 ──────────────────────────────────────────── */
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.metric__value {
+  font-family: var(--display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.metric__label {
+  margin-top: 0.2rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--faint);
+}
+
+/* ── 视频 / 图片插槽 ───────────────────────────────────── */
+
+.reel {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 0;
+  background: #000;
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--faint);
+  background: var(--slot-bg);
+  border: 1px dashed var(--slot-line);
+}
+
+.slot--reel  { aspect-ratio: 16 / 9; }
+.slot--thumb { aspect-ratio: 16 / 10; }
+
+.caption {
+  margin: 0.7rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--faint);
+}
+
+/* ── 多路对照 ──────────────────────────────────────────── */
+
+.compare {
+  display: grid;
+  gap: 1.1rem 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.compare--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.compare--1 { grid-template-columns: minmax(0, 1fr); }
+
+.compare__label {
+  margin: 0.45rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ── 区块 ──────────────────────────────────────────────── */
+
+/* 刻度线:全站唯一的装饰母题,只出现在一级章节开头 */
+.sec { margin-top: clamp(2.75rem, 6vw, 4rem); }
+
+.sec::before {
+  content: "";
+  display: block;
+  height: 5px;
+  margin-bottom: 1.5rem;
+  border-top: 1px solid var(--rule);
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--rule) 0 1px,
+    transparent 1px 12px
+  );
+  background-size: 100% 5px;
+  background-repeat: no-repeat;
+}
+
+.sec__title {
+  font-family: var(--display);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 1.1rem;
+}
+
+/* 二级小标题:只用一条细线,不用刻度 */
+.sub {
+  margin: 2rem 0 0;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--rule);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.sub + p { margin-top: 0.7rem; }
+
+/* ── 正文 ──────────────────────────────────────────────── */
+
+.prose p {
+  margin: 0.85rem 0 0;
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.prose p:first-child { margin-top: 0; }
+
+.prose strong { color: var(--ink); font-weight: 600; }
+
+.prose ul {
+  margin: 0.85rem 0 0;
+  padding-left: 1.1rem;
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.prose li + li { margin-top: 0.35rem; }
+
+/* ── 流程步骤 ──────────────────────────────────────────── */
+
+/* 编号是必要的:训练流程本身有序 */
+.steps {
+  counter-reset: step;
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps > li {
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.steps > li::before {
+  counter-increment: step;
+  content: counter(step);
+  font-family: var(--display);
+  font-size: 0.9375rem;
+  color: var(--faint);
+  line-height: 1.75;
+}
+
+.steps__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.steps__body {
+  margin: 0.3rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+/* ── 失败与修正记录 ────────────────────────────────────── */
+
+.ledger { display: grid; }
+
+.entry { padding: 1.5rem 0; border-top: 1px solid var(--rule); }
+
+.entry:first-child { border-top: 0; padding-top: 0; }
+
+.entry__name {
+  margin: 0 0 0.7rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+}
+
+.row + .row { margin-top: 0.5rem; }
+
+.row__key {
+  padding-top: 0.15rem;
+  font-size: 0.8125rem;
+  color: var(--faint);
+}
+
+.row__val {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.row__val strong { color: var(--ink); font-weight: 600; }
+
+/* ── 案例列表(总览页) ─────────────────────────────────── */
+
+.cases { display: grid; margin-top: 0.5rem; }
+
+.case {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  padding: 1.6rem 0;
+  border-top: 1px solid var(--rule);
+  text-decoration: none;
+}
+
+.case:first-child { border-top: 0; padding-top: 0.2rem; }
+
+.case__title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+}
+
+.case:hover .case__title { text-decoration: underline; text-underline-offset: 3px; }
+
+.case__claim {
+  margin: 0.45rem 0 0;
+  max-width: 52ch;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.case__tags {
+  margin: 0.6rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--faint);
+}
+
+/* ── 经历 ──────────────────────────────────────────────── */
+
+.roles { display: grid; }
+
+.role {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 0.95rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.role:first-child { border-top: 0; padding-top: 0; }
+
+.role__time {
+  padding-top: 0.1rem;
+  font-size: 0.875rem;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.role__org { font-size: 0.9375rem; font-weight: 600; }
+
+.role__detail {
+  margin: 0.15rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ── 翻页 ──────────────────────────────────────────────── */
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  margin-top: clamp(3rem, 7vw, 4.5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9375rem;
+}
+
+.pager a { text-decoration: none; }
+
+.pager a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.pager__hint { color: var(--faint); font-size: 0.8125rem; }
+
+/* ── 页脚 ──────────────────────────────────────────────── */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: clamp(4rem, 9vw, 6rem);
+  padding: 1.75rem 0 3.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.8125rem;
+  color: var(--faint);
+}
+
+/* ── 窄屏 ──────────────────────────────────────────────── */
+
+@media (max-width: 680px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .compare, .compare--3 { grid-template-columns: minmax(0, 1fr); }
+  .case { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+  .case .slot--thumb { aspect-ratio: 16 / 9; }
+  .role { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 0.05rem; }
+  .row + .row { margin-top: 0.7rem; }
+  .row__key { padding-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
