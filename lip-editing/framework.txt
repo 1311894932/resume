@@ -1,0 +1,23 @@
+### 本文用来描述当前项目的目标框架
+
+Mask-Free Visual Dubbing via Two-Stage Training
+（这里直接放videos/lipdub/stage2里的视频）
+Abs
+跨国影视作品的音画不同步带来极大的违和感。本工作基于二阶段训练得到了一个mask-free的lip-editor，输入原视频和目标音频，模型生成和音频对应的口型视频。由于模型不依赖mask指定编辑区域，完整的条件视频上下文使人物id更稳定
+
+Key technologies 
+（这里最好有一个流程图，数据筛选、一阶段mask训练、二阶段editor训练，我还在做）
+2.1 stage-1 training
+我们在一阶段先是基于高质量单人口型数据，训练了一个mask-based lip-generator，该模型基于I_{ref}+masked V_{cond}实现口型修改。初始化自wan22 5b，音频编码器使用wav2vec2，以cross-attn的形式实现音频注入。训练期间，视频长度仅为25帧，并通过前缀替换实现81帧视频的生成，共训练28k step。训练后，基于该模型生成近200k对81帧视频，并经过筛选保留110k+对
+（这里放videos/lipdub/stage1里的视频）
+
+2.2 stage-2 training
+基于配对数据训练mask-free lip-editor，将完整的条件视频和目标视频时序拼接输入模型，模型由wan22 5b初始化。参考ominicontrol（https://arxiv.org/abs/2411.15098），将3D ROPE改为temporally-aligned but spatially-shifted，以此提供soft anchor-frames
+训练4k steps即可实现修改，为进一步加强人物id的一致性，decode into pixel space，加上了identity loss，额外训练50 steps，增强了眼部一致性
+
+2.3 data
+数据来源于内部影视数据，经过基础信息筛选、切片、音频过滤、关键点过滤（多人、id一致、人脸角度、唇部位移等），通过调节筛选阈值，将bad case概率压低至2%以下
+（这里直接放videos/lipdub/filtered_data里的视频）
+
+Training logs
+https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc记录了本项目训练周期内的方案迭代历史，原因分析和当时的思考

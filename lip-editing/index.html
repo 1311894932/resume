@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>嘴型编辑 — [你的名字]</title>
-<meta name="description" content="音频驱动的口型编辑:二阶段训练与反向配对数据。" />
+<title>Mask-Free Visual Dubbing via Two-Stage Training — [你的名字]</title>
+<meta name="description" content="二阶段训练的无 mask 口型编辑:一阶段 mask-based 生成器,二阶段 mask-free editor。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='7' y='12' width='2' height='8'/%3E%3Crect x='15' y='9' width='2' height='14'/%3E%3Crect x='23' y='12' width='2' height='8'/%3E%3C/g%3E%3C/svg%3E" />
 <link rel="stylesheet" href="../style.css" />
 </head>
@@ -13,207 +13,112 @@
 
 <header class="wrap casehead">
   <a class="back" href="../index.html">← 全部案例</a>
-  <h1 class="case-title">嘴型编辑</h1>
-  <p class="case-claim">
-    给一段现成的视频和一条新音频,把人物口型改成与新音频同步,人物 ID 和画面其余部分保持不变。
-  </p>
-  <div class="metrics">
-    <div>
-      <div class="metric__value">500+ 小时</div>
-      <div class="metric__label">筛出来的单人口型训练数据</div>
-    </div>
-    <div>
-      <div class="metric__value">110k+</div>
-      <div class="metric__label">一阶段挖掘出的配对样本</div>
-    </div>
-    <div>
-      <div class="metric__value">4k step</div>
-      <div class="metric__label">二阶段得到可用结果的步数</div>
-    </div>
-  </div>
+  <h1 class="case-title">Mask-Free Visual Dubbing via Two-Stage Training</h1>
 </header>
 
 <main class="wrap">
 
-  <!-- ── 对照 ───────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">对照</h2>
-
-    <!-- 替换:orig.mp4 与 repair_merged.mp4
-         把 .slot 换成 <video class="reel" src="media/xxx.mp4" controls muted loop playsinline></video> -->
+  <!-- ── 首屏对照:输入原视频 / 编辑结果 ─────────────────── -->
+  <div class="hero-media">
     <div class="compare">
       <div>
-        <div class="slot slot--reel">原始视频</div>
-        <p class="compare__label">输入 · 原视频原音频</p>
+        <video class="reel" src="media/stage2-orig.mp4"
+               controls muted loop playsinline preload="metadata"></video>
+        <p class="compare__label">输入 · 原视频 + 原音频</p>
       </div>
       <div>
-        <div class="slot slot--reel">修改后</div>
-        <p class="compare__label">输出 · 换上新的音频</p>
+        <video class="reel" src="media/stage2-result.mp4"
+               controls muted loop playsinline preload="metadata"></video>
+        <p class="compare__label">输出 · mask-free 编辑结果</p>
       </div>
     </div>
+  </div>
 
-    <!-- 替换:三段 comparison.mp4 -->
-    <div class="compare compare--3" style="margin-top: 1.6rem;">
-      <div>
-        <div class="slot slot--reel">测试样例 1</div>
-        <p class="compare__label">真实场景</p>
-      </div>
-      <div>
-        <div class="slot slot--reel">测试样例 2</div>
-        <p class="compare__label">真实场景</p>
-      </div>
-      <div>
-        <div class="slot slot--reel">测试样例 3</div>
-        <p class="compare__label">真实场景</p>
-      </div>
-    </div>
-    <p class="caption">
-      真实场景下,音视频同步与画面稳定性表现良好。
-    </p>
-  </section>
-
-  <!-- ── 为什么不好做 ───────────────────────────────────── -->
+  <!-- ── Abs ────────────────────────────────────────────── -->
   <section class="sec">
-    <h2 class="sec__title">为什么这个任务不好做</h2>
+    <h2 class="sec__title">Abs</h2>
     <div class="prose">
       <p>
-        口型是逐帧对齐的强音频驱动细节,同时又要不动人物 ID、不动背景、不动镜头。
-        这两件事方向相反:要让嘴动起来,就得让模型愿意改动画面;要保住人物和场景,又得把改动限制在一个很小的区域内。
-      </p>
-      <p>
-        我在这上面先后失败了两次,失败的地方不一样,第二次才摸到问题的性质。
+        跨国影视作品的音画不同步带来极大的违和感。本工作基于二阶段训练得到了一个 mask-free 的 lip-editor,
+        输入原视频和目标音频,模型生成和音频对应的口型视频。由于模型不依赖 mask 指定编辑区域,
+        完整的条件视频上下文使人物 id 更稳定。
       </p>
     </div>
   </section>
 
-  <!-- ── 走法 ───────────────────────────────────────────── -->
+  <!-- ── Key technologies ───────────────────────────────── -->
   <section class="sec">
-    <h2 class="sec__title">走法</h2>
-    <ol class="steps">
-      <li>
-        <div>
-          <div class="steps__title">单阶段:参考图 + 嘴部 mask 做补全</div>
-          <p class="steps__body">
-            拿一张参考图当人物 ID 锚点,配嘴部 mask 的参考视频做补全。失败。
-          </p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <div class="steps__title">单阶段:重建数据,参考伪数据对范式</div>
-          <p class="steps__body">
-            先把数据重做一遍,再按 omni-sync 的伪数据对 + 完整参考视频训练。仍然失败。
-          </p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <div class="steps__title">二阶段:mask 训练 → 反转配对 → mask-free SFT</div>
-          <p class="steps__body">
-            换掉整个训练范式,不再指望单阶段一步到位。这一步成了。
-          </p>
-        </div>
-      </li>
-    </ol>
-  </section>
+    <h2 class="sec__title">Key technologies</h2>
 
-  <!-- ── 失败与判断 ─────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">两次失败,以及当时怎么判断的</h2>
-
-    <div class="ledger">
-
-      <div class="entry">
-        <p class="entry__name">单阶段 · 参考图 + 嘴部 mask 做参考视频补全</p>
-        <div class="row">
-          <span class="row__key">做法</span>
-          <p class="row__val">
-            用一张参考图作为人物 ID 锚点,配嘴部 mask 的参考视频做视频补全,希望模型在 mask 区域里长出跟新音频对齐的嘴。
-          </p>
-        </div>
-        <div class="row">
-          <span class="row__key">现象</span>
-          <p class="row__val">嘴型几乎改不动,唇部一致性很弱。</p>
-        </div>
-        <div class="row">
-          <span class="row__key">判断</span>
-          <p class="row__val">
-            只有一张参考图当 ID 锚点,信息量不够。数据侧也在拖后腿:当时用的多是 B 站、抖音的直播切片,
-            人物 ID 和背景都很单一,女主播唇形幅度小,背景音杂乱。
-            <strong>算法侧的原因当时没有定论。</strong>
-          </p>
-        </div>
-      </div>
-
-      <div class="entry">
-        <p class="entry__name">单阶段 · 重做数据 + 参考 omni-sync 的伪数据对</p>
-        <div class="row">
-          <span class="row__key">做法</span>
-          <p class="row__val">
-            先把数据做干净:爬采访、访谈、讲座类视频,筛出音质稳定(无杂音、无他人语音)、
-            画面稳定(单人、正脸、遮挡较少、光照丰富、口型明显、720p 以上)的片段,共 500+ 小时。
-            训练参考 omni-sync(arXiv 2505.21448)的伪数据对 + 完整参考视频,
-            并结合 avatar 类论文里参考音频的注入方式。
-          </p>
-        </div>
-        <div class="row">
-          <span class="row__key">现象</span>
-          <p class="row__val">仍然失败。</p>
-        </div>
-        <div class="row">
-          <span class="row__key">判断</span>
-          <p class="row__val">
-            四个方向都值得怀疑:<strong>基模本身</strong>影响跨模态注入与对齐;
-            <strong>音频不该只喂最后一层的输出</strong>,而要做多层融合;
-            <strong>数据范式</strong>可能本身就不对;
-            最要命的是<strong>把 patch_embedding 当硬锚点</strong>,模型就没法改动嘴型。
-          </p>
-        </div>
-      </div>
-
+    <!-- 流程图占位:做好后整块换成
+         <img class="reel" src="media/pipeline.svg" alt="数据筛选 → 一阶段 mask 训练 → 二阶段 editor 训练" /> -->
+    <div class="slot slot--flow">
+      流程图 · 数据筛选 → 一阶段 mask 训练 → 二阶段 editor 训练
     </div>
-  </section>
 
-  <!-- ── 二阶段 ─────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">二阶段:把"会生成"和"会修改"拆开</h2>
+    <h3 class="sub">2.1 stage-1 training</h3>
     <div class="prose">
       <p>
-        既然单阶段的约束互相打架,就拆成两件事。一阶段不要求模型会改,只要求它会生成:
-        用 mask 方式、在单人口型数据上训一个生成模型。训完之后让它对同一人物、不同音频生成嘴型修改结果,
-        再按质量筛出 <strong>110k+ 样本</strong>。
-      </p>
-      <p>
-        二阶段把这些配对<strong>反转</strong>过来:真实数据当 GT,一阶段的产物当输入。
-        这样模型面对的是"怎么把一个不太对的嘴改回对的",而不是"从零想出对的嘴"。
-        同时去掉 mask,加跨模态 attention 和改过的 RoPE,做 SFT。
-      </p>
-      <p>
-        shift=5 时,<strong>4k step</strong> 就得到了可用的结果。再把 shift 调到 0.8,decode 回 pixel space
-        并加入 ID loss,补上眼睛、胡须这类细节,人物一致性才到位。
+        我们在一阶段先是基于高质量单人口型数据,训练了一个 mask-based lip-generator,
+        该模型基于 I<sub>ref</sub> + masked V<sub>cond</sub> 实现口型修改。初始化自 wan22 5b,
+        音频编码器使用 wav2vec2,以 cross-attn 的形式实现音频注入。训练期间,视频长度仅为 25 帧,
+        并通过前缀替换实现 81 帧视频的生成,共训练 28k step。训练后,基于该模型生成近 200k 对 81 帧视频,
+        并经过筛选保留 110k+ 对。
       </p>
     </div>
-  </section>
 
-  <!-- ── 音频特征 ───────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">一个容易跳过的小决定:音频用哪个编码器</h2>
+    <!-- 一阶段输出:三条 1024×512 的对比片段,竖排保证看得清口型 -->
+    <div class="compare compare--1">
+      <video class="reel reel--2x1" src="media/stage1-1.mp4"
+             controls muted loop playsinline preload="metadata"></video>
+      <video class="reel reel--2x1" src="media/stage1-2.mp4"
+             controls muted loop playsinline preload="metadata"></video>
+      <video class="reel reel--2x1" src="media/stage1-3.mp4"
+             controls muted loop playsinline preload="metadata"></video>
+    </div>
+
+    <h3 class="sub">2.2 stage-2 training</h3>
     <div class="prose">
       <p>
-        常见的选择是 whisper 或 wav2vec2。这里选了 <strong>wav2vec2</strong>。
-        理由是 whisper 提取的是音频的<strong>语义</strong>特征——它擅长知道"说了什么",
-        而口型这个任务需要的是音素级别的<strong>时序</strong>对应关系,"什么时候张的嘴"比"说了哪个词"更重要。
-        wav2vec2 提取的正是音频时序特征,和逐帧对齐的需求更对得上。
+        基于配对数据训练 mask-free lip-editor,将完整的条件视频和目标视频时序拼接输入模型,
+        模型由 wan22 5b 初始化。参考 ominicontrol
+        (<a class="textlink" href="https://arxiv.org/abs/2411.15098">https://arxiv.org/abs/2411.15098</a>),
+        将 3D ROPE 改为 temporally-aligned but spatially-shifted,以此提供 soft anchor-frames。
+      </p>
+      <p>
+        训练 4k steps 即可实现修改,为进一步加强人物 id 的一致性,decode into pixel space,
+        加上了 identity loss,额外训练 50 steps,增强了眼部一致性。
       </p>
     </div>
-  </section>
 
-  <!-- ── 结果 ───────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">结果</h2>
+    <h3 class="sub">2.3 data</h3>
     <div class="prose">
       <p>
-        最终版本在真实场景下的音视频同步与画面稳定性表现良好,已经用在生产流程里。
+        数据来源于内部影视数据,经过基础信息筛选、切片、音频过滤、关键点过滤
+        (多人、id 一致、人脸角度、唇部位移等),通过调节筛选阈值,将 bad case 概率压低至 2% 以下。
+      </p>
+    </div>
+
+    <div class="compare">
+      <video class="reel" src="media/data-1.mp4"
+             controls muted loop playsinline preload="metadata"></video>
+      <video class="reel" src="media/data-2.mp4"
+             controls muted loop playsinline preload="metadata"></video>
+      <video class="reel" src="media/data-3.mp4"
+             controls muted loop playsinline preload="metadata"></video>
+      <video class="reel" src="media/data-4.mp4"
+             controls muted loop playsinline preload="metadata"></video>
+    </div>
+    <p class="caption">筛选后保留的片段。</p>
+  </section>
+
+  <!-- ── Training logs ──────────────────────────────────── -->
+  <section class="sec">
+    <h2 class="sec__title">Training logs</h2>
+    <div class="prose">
+      <p>
+        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc</a>
+        记录了本项目训练周期内的方案迭代历史,原因分析和当时的思考。
       </p>
     </div>
   </section>
