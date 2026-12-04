@@ -3,214 +3,179 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>单步视频超分 — [你的名字]</title>
-<meta name="description" content="一步生成到 4K 的视频超分:二阶段训练与鉴别器重建。" />
+<title>One-Step video super-resolution — [你的名字]</title>
+<meta name="description" content="二阶段训练的单步视频超分:一阶段在 latent 上算 MSE,二阶段 decode 回 pixel space 加对抗。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='7' y='12' width='2' height='8'/%3E%3Crect x='15' y='9' width='2' height='14'/%3E%3Crect x='23' y='12' width='2' height='8'/%3E%3C/g%3E%3C/svg%3E" />
 <link rel="stylesheet" href="../style.css" />
 </head>
 
 <body>
 
-<header class="wrap casehead">
+<header class="wrap wrap--wide casehead">
   <a class="back" href="../index.html">← 全部案例</a>
-  <h1 class="case-title">单步视频超分</h1>
-  <p class="case-claim">
-    一步把低清视频生成到 4K。单帧锐度与开源 SOTA 持平、优于商用 Topaz,
-    时序连贯性优于二者,在生成速度、画面锐度、时序连贯三者之间取到平衡。
-  </p>
-  <div class="metrics">
-    <div>
-      <div class="metric__value">3500+</div>
-      <div class="metric__label">4K 训练视频,另有 300+ 4K 图像</div>
-    </div>
-    <div>
-      <div class="metric__value">13k step</div>
-      <div class="metric__label">一阶段收敛,并暴露出"没有纹理"</div>
-    </div>
-    <div>
-      <div class="metric__value">1300 iter</div>
-      <div class="metric__label">鉴别器还能维持判别的临界点</div>
-    </div>
-  </div>
+  <h1 class="case-title">One-Step video super-resolution</h1>
 </header>
 
-<main class="wrap">
+<main class="wrap wrap--wide">
 
-  <!-- ── 对照 ───────────────────────────────────────────── -->
+  <!-- ── 首屏:输入小窗 + 三路结果,鼠标处局部放大 ───────────── -->
+  <div class="hero-media">
+    <div class="scan scan--portrait">
+
+      <div class="scan__cell scan__cell--input">
+        <div class="scan__frame">
+          <video class="scan__video" src="media/vsr-dog-low.mp4"
+                 muted loop playsinline preload="metadata"></video>
+          <span class="scan__mark" aria-hidden="true"></span>
+        </div>
+        <p class="compare__label">输入 · 低清</p>
+      </div>
+
+      <div class="scan__cell">
+        <div class="scan__frame">
+          <video class="scan__video" src="media/vsr-dog-swiftvr.mp4"
+                 muted loop playsinline preload="metadata"></video>
+          <canvas class="scan__lens" aria-hidden="true"></canvas>
+        </div>
+        <p class="compare__label">开源 SOTA · swiftvr</p>
+      </div>
+
+      <div class="scan__cell">
+        <div class="scan__frame">
+          <video class="scan__video" src="media/vsr-dog-topaz.mp4"
+                 muted loop playsinline preload="metadata"></video>
+          <canvas class="scan__lens" aria-hidden="true"></canvas>
+        </div>
+        <p class="compare__label">商用 · Topaz</p>
+      </div>
+
+      <div class="scan__cell">
+        <div class="scan__frame">
+          <video class="scan__video" src="media/vsr-dog-ours.mp4"
+                 muted loop playsinline preload="metadata"></video>
+          <canvas class="scan__lens" aria-hidden="true"></canvas>
+        </div>
+        <p class="compare__label">本方法 · 单步 4K</p>
+      </div>
+
+    </div>
+    <p class="caption">把鼠标移到画面上:三个圆形透镜显示同一位置的原生像素,左边小窗标出正在看的那一块。点击画面暂停。</p>
+  </div>
+
+  <!-- ── Abs ────────────────────────────────────────────── -->
   <section class="sec">
-    <h2 class="sec__title">对照</h2>
+    <h2 class="sec__title">Abs</h2>
+    <div class="prose">
+      <p>
+        在aigc生产创作中，输出高分辨率视频成本极高。本工作基于单步超分模型，实现保真度高、细节多、时序性强的高分辨率生成效果。模型由二阶段训练实现，一阶段在latent space进行，使用mse loss进行优化，二阶段decode到pixel space，加入l1 / lpips / gan loss进行联合优化。测试结果表明，本项目超分模型在时序性、保真度优于开源SOTA，细节内容和锐度在真实场景中优于商用模型
+      </p>
+    </div>
+  </section>
 
-    <!-- 第一组:swiftvr.mp4 / topaz.mp4 / stage3_crop_1300_..._infra.mp4 -->
+  <!-- ── Key technologies ───────────────────────────────── -->
+  <section class="sec">
+    <h2 class="sec__title">Key technologies</h2>
+
+    <!-- 流程图占位:做好后整块换成
+         <img class="reel" src="media/pipeline.svg" alt="数据筛选 → 一阶段 latent space 训练 → 二阶段 pixel space 训练" /> -->
+    <div class="slot slot--flow">
+      流程图 · 数据筛选 → 一阶段 latent space 训练 → 二阶段 pixel space 训练
+    </div>
+
+    <h3 class="sub">2.1 dataset</h3>
+    <div class="prose">
+      <p>
+        数据来源于内部影视数据和开源图像/视频超分数据集，经美学、抖动、光流三重过滤（参考了dove论文中描述的流水线），获得4K分辨率视频4200+样本，4K图像600+样本。考虑到该系列论文所述的数据量，不再做额外补充
+      </p>
+    </div>
+
     <div class="compare compare--3">
-      <div>
-        <div class="slot slot--reel">swiftvr</div>
-        <p class="compare__label">开源基线</p>
-      </div>
-      <div>
-        <div class="slot slot--reel">Topaz</div>
-        <p class="compare__label">商用</p>
-      </div>
-      <div>
-        <div class="slot slot--reel">本方法</div>
-        <p class="compare__label">单步 4K</p>
-      </div>
+      <video class="reel" src="media/vsr-data-1.mp4"
+             muted loop playsinline preload="metadata"></video>
+      <video class="reel" src="media/vsr-data-2.mp4"
+             muted loop playsinline preload="metadata"></video>
+      <video class="reel" src="media/vsr-data-3.mp4"
+             muted loop playsinline preload="metadata"></video>
     </div>
-    <p class="caption">单帧锐度持平开源 SOTA、优于 Topaz;时序连贯性优于二者,也不会呈现二维平面感。</p>
+    <p class="caption">筛选后保留的 4K 片段,网页上是下采样版本。</p>
 
-    <!-- 第二组:00006_half_blur.mp4 / Topaz_00006.mp4 / stage3_crop_1000_..._scene006.mp4 -->
-    <div class="compare compare--3" style="margin-top: 1.8rem;">
+    <h3 class="sub">2.2 stage-1 training</h3>
+    <div class="prose">
+      <p>
+        一阶段在latent计算mse loss，将lq视为x0，hq视为x1。训练13k step后发现，一阶段训练效果锐度已足够、但画面非常光滑，几乎没有生成细节纹理，不自然
+      </p>
+    </div>
+
+    <div class="compare compare--pair">
       <div>
-        <div class="slot slot--reel">输入</div>
-        <p class="compare__label">低清原片</p>
-      </div>
-      <div>
-        <div class="slot slot--reel">Topaz</div>
-        <p class="compare__label">商用</p>
+        <video class="reel reel--9x16" src="media/vsr-stage1-a.mp4"
+               muted loop playsinline preload="metadata"></video>
+        <p class="compare__label">stage-1 · latent MSE</p>
       </div>
       <div>
-        <div class="slot slot--reel">本方法</div>
-        <p class="compare__label">单步 4K</p>
+        <video class="reel reel--9x16" src="media/vsr-dog-ours.mp4"
+               muted loop playsinline preload="metadata"></video>
+        <p class="compare__label">最终结果 · 二阶段</p>
       </div>
     </div>
-    <p class="caption">时序一致、锐度和细节足够高,但不显平面。</p>
-  </section>
+    <p class="caption">左右分别是 stage-1 和最终结果。</p>
 
-  <!-- ── 难点 ───────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">难点在两组互相拉扯的指标</h2>
+    <h3 class="sub">2.3 stage-2 training</h3>
     <div class="prose">
       <p>
-        单步超分要在一次前向里把低清变成 4K,同时满足两件互相拉扯的事:
-        <strong>单帧要锐</strong>,<strong>相邻帧之间要连贯</strong>。
-        只顾锐度很容易得到"二维平面感"——纹理很硬,但一动就露馅;
-        只顾连贯又会糊回低清。这也是后面所有取舍的主线。
-      </p>
-    </div>
-  </section>
-
-  <!-- ── 数据 ───────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">数据</h2>
-    <div class="prose">
-      <p>
-        在开源视频超分数据集 ultravideo、hq-vsr,以及图像 4K 开源数据 LIU4K-v2 的基础上,
-        经<strong>美学、抖动、光流</strong>三重过滤(流水线参考 dove 论文中的描述),
-        得到 4K 分辨率视频 3500+ 样本、4K 图像 300+ 样本。
-        考虑到该系列论文所述的数据量,没有再做额外补充。
-      </p>
-    </div>
-  </section>
-
-  <!-- ── 两阶段 ─────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">两阶段:先在 latent 上算,再回 pixel 修</h2>
-    <div class="prose">
-      <p>
-        参考单步式超分的 dove、swiftvr 等工作,采用二阶段训练。
+        二阶段需要decode到pixel space优化细节，并使用了特殊的初始化策略：直接沿用realesrgan（<a class="textlink" href="https://github.com/xinntao/Real-ESRGAN/blob/master/docs/model_zoo.md">https://github.com/xinntao/Real-ESRGAN/blob/master/docs/model_zoo.md</a>）的鉴别器，对单帧做对抗，最终得到锐度极高且画面连贯的视频超分效果
       </p>
     </div>
 
-    <h3 class="sub">一阶段:latent 上算 MSE</h3>
-    <div class="prose">
-      <p>
-        把 lq 视为 x0、hq 视为 x1,直接在 latent 上算 MSE。训练 13k step 后发现一个典型问题:
-        <strong>锐度上来了,但画面非常光滑,几乎没有生成出纹理</strong>,看着不自然。
-      </p>
-    </div>
+    <div class="scan scan--wide">
 
-    <h3 class="sub">二阶段:decode 回 pixel space,加对抗</h3>
-    <div class="prose">
-      <p>
-        二阶段需要 decode 到 pixel space 优化细节,做法分加 GAN 和不加 GAN 两种。
-        对比之后,加 GAN loss 的版本在锐度和细节上都高出很多,于是决定加。
-        整个方案里最难的一块,就出在这一步。
-      </p>
-    </div>
-  </section>
-
-  <!-- ── 鉴别器 ─────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">鉴别器一直崩,最后靠"不自己训"解决</h2>
-
-    <div class="ledger">
-
-      <div class="entry">
-        <p class="entry__name">自制鉴别器:VGG 多尺度特征 + 3D 卷积,想照顾时序</p>
-        <div class="row">
-          <span class="row__key">做法</span>
-          <p class="row__val">
-            考虑到视频要时序连贯,用 VGG 提多尺度特征、额外加 3D 卷积层,权重从 0 初始化,
-            希望鉴别器能对时间维也有判断力。
-          </p>
+      <div class="scan__cell scan__cell--input">
+        <div class="scan__frame">
+          <video class="scan__video" src="media/vsr-mouse-input.mp4"
+                 muted loop playsinline preload="metadata"></video>
+          <span class="scan__mark" aria-hidden="true"></span>
         </div>
-        <div class="row">
-          <span class="row__key">现象</span>
-          <p class="row__val">
-            不管怎么调学习率、batch size、交替更新频率、鉴别器预热、多尺度层,
-            还是加 R1 gradient、把 decoder 一起联合训练——
-            <strong>只要 G 开始接收对抗损失,鉴别器很快就崩</strong>,
-            对 real / fake 的判别概率始终落在 50% 附近。
-          </p>
-        </div>
-        <div class="row">
-          <span class="row__key">判断</span>
-          <p class="row__val">
-            这不是超参问题。G 相对 D 的<strong>参数量过大</strong>,
-            它能很轻松地找到 D 的漏洞,所以再怎么调预热和更新频率都只是在拖崩溃的时间。
-          </p>
-        </div>
+        <p class="compare__label">输入 · 低清</p>
       </div>
 
-      <div class="entry">
-        <p class="entry__name">换成 Real-ESRGAN 的开源鉴别器,直接对单帧做对抗</p>
-        <div class="row">
-          <span class="row__key">做法</span>
-          <p class="row__val">
-            放弃自研,直接用 Real-ESRGAN 的开源鉴别器:它是<strong>对抗训练结束后的权重</strong>、
-            UNet 架构,所以可以直接对单帧做对抗,不需要再陪它从头学。
-          </p>
+      <div class="scan__cell">
+        <div class="scan__frame">
+          <video class="scan__video" src="media/vsr-mouse-open.mp4"
+                 muted loop playsinline preload="metadata"></video>
+          <canvas class="scan__lens" aria-hidden="true"></canvas>
         </div>
-        <div class="row">
-          <span class="row__key">效果</span>
-          <p class="row__val">
-            这个鉴别器能维持对 real / fake <strong>0.55 / 0.45</strong> 的判断能力大约 2000 iter,
-            最后取 <strong>1300 iter</strong> 作为终版权重。
-          </p>
+        <p class="compare__label">开源 SOTA · swiftvr</p>
+      </div>
+
+      <div class="scan__cell">
+        <div class="scan__frame">
+          <video class="scan__video" src="media/vsr-mouse-topaz.mp4"
+                 muted loop playsinline preload="metadata"></video>
+          <canvas class="scan__lens" aria-hidden="true"></canvas>
         </div>
-        <div class="row">
-          <span class="row__key">代价</span>
-          <p class="row__val">
-            判断时序连贯这件事,从鉴别器这边彻底放弃了,交给训练目标本身去保证。
-            这是我在<strong>锐度</strong>和<strong>可控性</strong>之间做的一次明确取舍。
-          </p>
+        <p class="compare__label">商用 · Topaz</p>
+      </div>
+
+      <div class="scan__cell">
+        <div class="scan__frame">
+          <video class="scan__video" src="media/vsr-mouse-ours.mp4"
+                 muted loop playsinline preload="metadata"></video>
+          <canvas class="scan__lens" aria-hidden="true"></canvas>
         </div>
+        <p class="compare__label">本方法 · 单步 4K</p>
       </div>
 
     </div>
+    <p class="caption">同一位置、同一倍率下的三路放大结果。毛发这类高频细节是差别最大的地方。</p>
   </section>
 
-  <!-- ── resize vs crop ─────────────────────────────────── -->
+  <!-- ── Training logs ──────────────────────────────────── -->
   <section class="sec">
-    <h2 class="sec__title">4K 数据是 resize 还是 crop</h2>
+    <h2 class="sec__title">Training logs</h2>
     <div class="prose">
       <p>
-        resize 能保留完整的全局信息——景深、空间关系都在;crop 没有这些,
-        而且 crop 训练可能让模型<strong>不分前景背景,一律往高清方向生成</strong>,结果会缺美感。
-      </p>
-      <p>
-        但 resize 会把原 4K 的细节纹理压掉,而我们的数据里本来就包含模糊背景,
-        所以损失这部分也就不那么可惜。最终选择 crop。
-      </p>
-    </div>
-  </section>
-
-  <!-- ── 结果 ───────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">结果</h2>
-    <div class="prose">
-      <p>
-        单帧锐度与开源 SOTA 持平、优于商用 Topaz;时序连贯性优于二者。
-        三者——生成速度、画面锐度、时序连贯——的平衡点落在了单步方案上。
+        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc</a>
+        记录了本项目训练周期内的方案迭代历史，原因分析和当时的思考
       </p>
     </div>
   </section>
@@ -226,6 +191,8 @@
   </footer>
 
 </main>
+
+<script src="../scan.js"></script>
 
 </body>
 </html>
