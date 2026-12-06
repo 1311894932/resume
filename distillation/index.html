@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Few-Step Video Super-Resolution Model — [你的名字]</title>
-<meta name="description" content="把多步去噪的视频超分模型蒸馏成 few-step:沿用 DMD2 训练架构,可视化 teacher 每一步的预测,并把 shift 从 1 改到 5。" />
+<meta name="description" content="把多步去噪的视频超分模型蒸馏成few-step:沿用 DMD2 训练架构,可视化 teacher 每一步的预测,并把 shift 从 1 改到 5。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='7' y='12' width='2' height='8'/%3E%3Crect x='15' y='9' width='2' height='14'/%3E%3Crect x='23' y='12' width='2' height='8'/%3E%3C/g%3E%3C/svg%3E" />
 <link rel="stylesheet" href="../style.css" />
 </head>
@@ -13,7 +13,7 @@
 
 <header class="wrap wrap--wide casehead">
   <div class="casehead__col">
-    <a class="back" href="../super-resolution/index.html">← 上一个:单步超分</a>
+    <a class="back" href="../super-resolution/index.html">← 上一个: 单步超分</a>
     <h1 class="case-title">Few-Step Video Super-Resolution Model</h1>
   </div>
 </header>
@@ -52,13 +52,13 @@
                    muted loop playsinline preload="metadata"></video>
             <canvas class="scan__lens" aria-hidden="true"></canvas>
           </div>
-          <p class="compare__label">student · 蒸馏后</p>
+          <p class="compare__label">student · 蒸馏结果</p>
         </div>
 
       </div>
 
     </div>
-    <p class="caption">把鼠标移到画面上:三个透镜显示同一位置的原生像素。点击画面暂停。</p>
+    <p class="caption">把鼠标移到画面上: 三个透镜显示同一位置的原生像素。点击画面暂停。</p>
   </div>
 
   <!-- ── Abs ────────────────────────────────────────────── -->
@@ -171,7 +171,7 @@
 
       <p class="stills__readout">
         <span class="stills__step">step 1 · σ 1.000</span>
-        <span>teacher 每一步预测的 x₀(第 0 帧)。点缩略图切换,也可以按左右方向键。</span>
+        <span>teacher每一步预测的x₀。点缩略图切换。</span>
       </p>
     </div>
 
@@ -193,7 +193,7 @@
         <span class="wipe__line" aria-hidden="true"><span class="wipe__handle"></span></span>
       </div>
     </div>
-    <p class="caption">左边是 shift 1,右边是改成 5 之后的结果。拖动中间的竖线来回扫,右上角可以暂停。</p>
+    <p class="caption">左边是shift 1，右边是改成5之后的结果。拖动中间的竖线来回扫，右上角可以暂停。</p>
   </section>
 
   <!-- ── Training logs ──────────────────────────────────── -->
@@ -201,14 +201,14 @@
     <h2 class="sec__title">Training logs</h2>
     <div class="prose">
       <p>
-        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">这里记录了</a>本项目训练周期内的方案迭代历史，原因分析和当时的思考
+        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">这里</a>记录了本项目训练周期内的方案迭代历史，原因分析和当时的思考
       </p>
     </div>
   </section>
 
   <nav class="pager">
-    <a href="../super-resolution/index.html">← 上一个:单步超分</a>
-    <a href="../face-swap/index.html">下一个:换脸 →</a>
+    <a href="../super-resolution/index.html">← 上一个: 单步超分</a>
+    <a href="../face-swap/index.html">下一个: 换脸 →</a>
   </nav>
 
   <footer class="footer">

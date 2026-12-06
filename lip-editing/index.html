@@ -24,12 +24,12 @@
       <div>
         <video class="reel" src="media/stage2-orig.mp4"
                controls muted loop playsinline preload="metadata"></video>
-        <p class="compare__label">输入 · 原视频 + 原音频</p>
+        <p class="compare__label">输入 · 条件视频 + 条件音频</p>
       </div>
       <div>
         <video class="reel" src="media/stage2-result.mp4"
                controls muted loop playsinline preload="metadata"></video>
-        <p class="compare__label">输出 · mask-free 编辑结果</p>
+        <p class="compare__label">输出 · 嘴部编辑结果</p>
       </div>
     </div>
   </div>
@@ -39,9 +39,9 @@
     <h2 class="sec__title">Abs</h2>
     <div class="prose">
       <p>
-        跨国影视作品的音画不同步带来极大的违和感。本工作基于二阶段训练得到了一个 mask-free 的 lip-editor,
-        输入原视频和目标音频,模型生成和音频对应的口型视频。由于模型不依赖 mask 指定编辑区域,
-        完整的条件视频上下文使人物 id 更稳定。
+        跨国影视作品的音画不同步带来极大的违和感。本工作基于二阶段训练lip-editor，
+        输入原视频和目标音频，模型生成和音频对应的口型视频。由于模型不依赖mask指定编辑区域，
+        完整的条件视频上下文使人物id更稳定。
       </p>
     </div>
   </section>
@@ -52,17 +52,17 @@
 
     <img class="diagram" src="media/pipeline.png" width="1062" height="793"
          loading="lazy" decoding="async"
-         alt="架构图:数据筛选 → 一阶段 mask 训练 → 二阶段 editor 训练" />
-    <p class="caption">数据筛选 → 一阶段 mask 训练 → 二阶段 editor 训练</p>
+         alt="架构图:数据筛选 → 一阶段generator训练 → 二阶段editor训练" />
+    <p class="caption">数据筛选 → 一阶段generator训练 → 二阶段editor训练</p>
 
     <h3 class="sub">2.1 stage-1 training</h3>
     <div class="prose">
       <p>
-        我们在一阶段先是基于高质量单人口型数据,训练了一个 mask-based lip-generator,
-        该模型基于 I<sub>ref</sub> + masked V<sub>cond</sub> 实现口型修改。初始化自 wan22 5b,
-        音频编码器使用 wav2vec2,以 cross-attn 的形式实现音频注入。训练期间,视频长度仅为 25 帧,
-        并通过前缀替换实现 81 帧视频的生成,共训练 28k step。训练后,基于该模型生成近 200k 对 81 帧视频,
-        并经过筛选保留 110k+ 对。
+        我们在一阶段先是基于高质量单人口型数据, 训练了一个mask-based lip-generator，
+        该模型基于 I<sub>ref</sub> + masked V<sub>cond</sub> 实现口型修改。初始化自wan22 5b，
+        音频编码器使用wav2vec2，以cross-attn的形式实现音频注入。训练期间，视频长度仅为25帧，
+        并通过前缀替换实现81帧视频的生成，共训练28k step。训练后，基于该模型生成近200k对81帧视频，
+        并经过筛选保留110k+对。
       </p>
     </div>
 
@@ -92,22 +92,20 @@
     <h3 class="sub">2.2 stage-2 training</h3>
     <div class="prose">
       <p>
-        基于配对数据训练 mask-free lip-editor,将完整的条件视频和目标视频时序拼接输入模型,
-        模型由 wan22 5b 初始化。参考 ominicontrol
-        (<a class="textlink" href="https://arxiv.org/abs/2411.15098">https://arxiv.org/abs/2411.15098</a>),
-        将 3D ROPE 改为 temporally-aligned but spatially-shifted,以此提供 soft anchor-frames。
+        基于配对数据训练mask-free lip-editor，将完整的条件视频和目标视频时序拼接输入模型，
+        模型由wan22 5b初始化。参考<a class="textlink" href="https://arxiv.org/abs/2411.15098">ominicontrol</a>将3D ROPE改为temporally-aligned but spatially-shifted，以此提供soft anchor-frames。
       </p>
       <p>
-        训练 4k steps 即可实现修改,为进一步加强人物 id 的一致性,decode into pixel space,
-        加上了 identity loss,额外训练 50 steps,增强了眼部一致性。
+        训练4k steps 即可实现修改，为进一步加强人物id的一致性，decode into pixel space,
+        加上了identity loss额外训练50 steps，增强了眼部一致性。
       </p>
     </div>
 
     <h3 class="sub">2.3 data</h3>
     <div class="prose">
       <p>
-        数据来源于内部影视数据,经过基础信息筛选、切片、音频过滤、关键点过滤
-        (多人、id 一致、人脸角度、唇部位移等),通过调节筛选阈值,将 bad case 概率压低至 2% 以下。
+        数据来源于内部影视数据，经过基础信息筛选、切片、音频过滤、关键点过滤
+        (多人、id一致、人脸角度、唇部位移等)，通过调节筛选阈值，将bad case概率压低至2%以下。
       </p>
     </div>
 
@@ -141,14 +139,14 @@
     <h2 class="sec__title">Training logs</h2>
     <div class="prose">
       <p>
-        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">这里记录了</a>本项目训练周期内的方案迭代历史,原因分析和当时的思考。
+        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">这里</a>记录了本项目训练周期内的方案迭代历史，原因分析和当时的思考。
       </p>
     </div>
   </section>
 
   <nav class="pager">
-    <a href="../face-swap/index.html">← 上一个:换脸</a>
-    <a href="../super-resolution/index.html">下一个:单步视频超分 →</a>
+    <a href="../face-swap/index.html">← 上一个: 换脸</a>
+    <a href="../super-resolution/index.html">下一个: 单步视频超分 →</a>
   </nav>
 
   <footer class="footer">

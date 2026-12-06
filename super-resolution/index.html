@@ -13,14 +13,14 @@
 
 <header class="wrap wrap--wide casehead">
   <div class="casehead__col">
-    <a class="back" href="../lip-editing/index.html">← 上一个:嘴型编辑</a>
+    <a class="back" href="../lip-editing/index.html">← 上一个: 嘴型编辑</a>
     <h1 class="case-title">A One-Step Video Super-Resolution Model with High Fidelity and Rich Details</h1>
   </div>
 </header>
 
 <main class="wrap wrap--wide">
 
-  <!-- ── 首屏:输入小窗 + 三路结果,鼠标处局部放大 ───────────── -->
+  <!-- ── 首屏:输入小窗 + 三路结果，鼠标处局部放大 ───────────── -->
   <div class="hero-media">
     <div class="scan scan--portrait">
 
@@ -39,7 +39,7 @@
                  muted loop playsinline preload="metadata"></video>
           <canvas class="scan__lens" aria-hidden="true"></canvas>
         </div>
-        <p class="compare__label">开源 SOTA · swiftvr</p>
+        <p class="compare__label">开源SOTA · swiftvr</p>
       </div>
 
       <div class="scan__cell">
@@ -57,13 +57,13 @@
                  muted loop playsinline preload="metadata"></video>
           <canvas class="scan__lens" aria-hidden="true"></canvas>
         </div>
-        <p class="compare__label">本方法 · 单步 4K</p>
+        <p class="compare__label">本方法</p>
       </div>
 
     </div>
-    <p class="caption">把鼠标移到画面上:三个圆形透镜显示同一位置的原生像素,左边小窗标出正在看的那一块。点击画面暂停。</p>
+    <p class="caption">把鼠标移到画面上: 三个圆形透镜显示同一位置的原生像素，左边小窗标出正在看的那一块，点击画面暂停。</p>
 
-    <!-- ── 第二组:横屏素材,输入在左,三路结果上下排列 ───────── -->
+    <!-- ── 第二组: 横屏素材，输入在左，三路结果上下排列 ───────── -->
     <div class="scan scan--wide scan--stack">
 
       <div class="scan__cell scan__cell--input">
@@ -101,7 +101,7 @@
                    muted loop playsinline preload="metadata"></video>
             <canvas class="scan__lens" aria-hidden="true"></canvas>
           </div>
-          <p class="compare__label">本方法 · 单步 4K</p>
+          <p class="compare__label">本方法</p>
         </div>
 
       </div>
@@ -126,13 +126,13 @@
 
     <img class="diagram" src="media/pipeline.png" width="1082" height="474"
          loading="lazy" decoding="async"
-         alt="训练架构:数据筛选 → 一阶段 latent space 训练 → 二阶段 pixel space 训练" />
-    <p class="caption">数据筛选 → 一阶段 latent space 训练 → 二阶段 pixel space 训练</p>
+         alt="训练架构:一阶段 latent space 训练 → 二阶段 pixel space 训练" />
+    <p class="caption">一阶段latent space训练 → 二阶段pixel space训练</p>
 
     <h3 class="sub">2.1 dataset</h3>
     <div class="prose">
       <p>
-        数据来源于内部影视数据和开源图像/视频超分数据集，经美学、抖动、光流三重过滤（参考了dove论文中描述的流水线），获得4K分辨率视频4200+样本，4K图像600+样本。考虑到该系列论文所述的数据量，不再做额外补充
+        数据来源于内部影视数据和开源图像/视频超分数据集，经美学、抖动、光流三重过滤（参考了<a class="textlink" href="https://arxiv.org/abs/2505.16239">dove论文</a>中描述的流水线），获得4K分辨率视频4200+样本，4K图像300+样本。考虑到该系列论文所述的数据量，不再做额外补充
       </p>
     </div>
 
@@ -149,7 +149,7 @@
     <h3 class="sub">2.2 stage-1 training</h3>
     <div class="prose">
       <p>
-        一阶段在latent计算mse loss，将lq视为x0，hq视为x1。训练13k step后发现，一阶段训练效果锐度已足够、但画面非常光滑，几乎没有生成细节纹理，不自然
+        一阶段在latent计算mse loss，将lq视为x0，hq视为x1。训练13k step后发现，一阶段训练效果锐度已足够，但细节纹理不足，且有雾感
       </p>
     </div>
 
@@ -162,12 +162,12 @@
         <span class="wipe__line" aria-hidden="true"><span class="wipe__handle"></span></span>
       </div>
     </div>
-    <p class="caption">左右分别是 stage-1 和最终结果。拖动中间的竖线来回扫。</p>
+    <p class="caption">左右分别是stage-1和最终结果。拖动中间的竖线来回扫。</p>
 
     <h3 class="sub">2.3 stage-2 training</h3>
     <div class="prose">
       <p>
-        二阶段需要decode到pixel space优化细节，并使用了特殊的初始化策略：直接沿用realesrgan（<a class="textlink" href="https://github.com/xinntao/Real-ESRGAN/blob/master/docs/model_zoo.md">https://github.com/xinntao/Real-ESRGAN/blob/master/docs/model_zoo.md</a>）的鉴别器，对单帧做对抗，最终得到锐度极高且画面连贯的视频超分效果
+        二阶段需要decode到pixel space优化细节，并使用了特殊的初始化策略：直接沿用<a class="textlink" href="https://github.com/xinntao/Real-ESRGAN/blob/master/docs/model_zoo.md">realesrgan</a>的鉴别器，对单帧做对抗，最终得到锐度极高且画面连贯的视频超分效果
       </p>
     </div>
   </section>
@@ -177,14 +177,14 @@
     <h2 class="sec__title">Training logs</h2>
     <div class="prose">
       <p>
-        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">这里记录了</a>本项目训练周期内的方案迭代历史，原因分析和当时的思考
+        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">这里</a>记录了本项目训练周期内的方案迭代历史，原因分析和当时的思考
       </p>
     </div>
   </section>
 
   <nav class="pager">
-    <a href="../lip-editing/index.html">← 上一个:嘴型编辑</a>
-    <a href="../distillation/index.html">下一个:少步蒸馏 →</a>
+    <a href="../lip-editing/index.html">← 上一个: 嘴型编辑</a>
+    <a href="../distillation/index.html">下一个: 少步蒸馏 →</a>
   </nav>
 
   <footer class="footer">
