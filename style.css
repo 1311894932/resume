@@ -279,6 +279,14 @@ a { color: inherit; }
 
 .samples { margin-top: 1.25rem; }
 
+/* 换脸 2.1 那条:整块宽度由 --samples-w 决定,剩余空间左右均分。
+   页面里写 style="--samples-w: 80%"(或 820px),改这一个数就整条等比缩放,
+   标签和画面一起缩,比例不变,不会裁切。 */
+.samples--fit {
+  width: var(--samples-w, 100%);
+  margin-inline: auto;
+}
+
 /* 标签一行排开,放在视频上方、左对齐 */
 .samples__tabs {
   display: flex;

@@ -13,14 +13,14 @@
 
 <header class="wrap wrap--wide casehead">
   <div class="casehead__col">
-    <a class="back" href="../distillation/index.html">← 上一个:少步蒸馏</a>
+    <a class="back" href="../distillation/index.html">← 上一个: 少步蒸馏</a>
     <h1 class="case-title">A Robust Head-Swapping Model for Complex Scenes</h1>
   </div>
 </header>
 
 <main class="wrap wrap--wide">
 
-  <!-- ── 首屏:三条四路对照条,上下摞起来 ───────────────────── -->
+  <!-- ── 首屏: 三条四路对照条，上下摞起来 ───────────────────── -->
   <div class="hero-media">
     <div class="stack">
       <video class="reel reel--64x9" src="media/results1.mp4"
@@ -37,7 +37,7 @@
   <section class="sec">
     <h2 class="sec__title">Abs</h2>
     <div class="prose">
-      <p>基于MiniMax-H3、AddGuideNode和构造的数据实现的稳定头部替换</p>
+      <p>基于MiniMax-H3和AddGuideNode和构造的数据实现的稳定头部替换</p>
     </div>
   </section>
 
@@ -48,14 +48,13 @@
     <h3 class="sub">2.1 data</h3>
     <div class="prose">
       <p>
-        我们在一阶段先是基于高质量单人口型数据，训练了一个mask-based lip-generator，该模型基于
-        I<sub>ref</sub> + masked V<sub>cond</sub> 实现口型修改。初始化自 wan22 5b，音频编码器使用 wav2vec2，
-        以 cross-attn 的形式实现音频注入。训练期间，视频长度仅为 25 帧，并通过前缀替换实现 81 帧视频的生成，
-        共训练 28k step。训练后，基于该模型生成近 200k 对 81 帧视频，并经过筛选保留 110k+ 对
+        人物视频来源于嘴型数据和芒果TV自有数据（筛选流程和嘴型基本一致），然后进行人物ID聚类，聚类后进行人物ID交错式的输入数据对（人物A视频，人物B参考图），根据开源faceswap模型进行替换，并对部分数据使用了背景融合以扩充样本：
       </p>
     </div>
 
-    <div class="samples" data-samples>
+    <!-- 改下面 style 里的 --samples-w 就能整条缩放:100% 是满宽,
+         想小一点写 85% 或 900px 之类,标签和画面一起缩并且自动居中。 -->
+    <div class="samples samples--fit" data-samples style="--samples-w: 100%;">
       <div class="samples__tabs" role="group" aria-label="选择数据样例">
         <button class="samples__tab is-active" type="button" aria-pressed="true" data-samples-tab>data1</button>
         <button class="samples__tab" type="button" aria-pressed="false" data-samples-tab>data2</button>
@@ -71,14 +70,12 @@
         </div>
       </div>
     </div>
-    <p class="caption">左:原片;右:用开源 faceswap 模型替换过人物 ID 的输入。点一下画面暂停或继续。</p>
+    <p class="caption">左：原片；右：用开源模型替换过人物ID的输入。点一下画面暂停或继续。</p>
 
     <h3 class="sub">2.2 training</h3>
     <div class="prose">
       <p>
-        基于配对数据训练headswap模型，初始化自h3 ref2va权重，后训练使用lora进行微调。
-        思考了微调原生ref2va和comfyui节点的微调效果，并对训练数据分布中的少量数据，
-        参考directswap进行构造。
+        基于配对数据训练headswap模型，初始化自h3 ref2va权重，流程基于addguidenode进行修改，该节点将ref video的位置编码置为和target一致。使用lora进行微调，训练过程中将音频编码为静音输入并设置audio_loss_weight=0.0
       </p>
     </div>
   </section>
@@ -88,7 +85,7 @@
     <h2 class="sec__title">Training logs</h2>
     <div class="prose">
       <p>
-        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">这里记录了</a>本项目训练周期内的方案迭代历史，原因分析和当时的思考
+        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">这里</a>记录了本项目训练周期内的方案迭代历史，原因分析和当时的思考
       </p>
     </div>
   </section>
