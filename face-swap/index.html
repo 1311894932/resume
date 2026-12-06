@@ -3,230 +3,99 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>换脸 — [你的名字]</title>
-<meta name="description" content="参考图驱动的视频人物 ID 替换:反转配对数据与 addguide 改 RoPE。" />
+<title>A Robust Head-Swapping Model for Complex Scenes — [你的名字]</title>
+<meta name="description" content="基于 MiniMax-H3、AddGuideNode 和构造数据的稳定头部替换。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='7' y='12' width='2' height='8'/%3E%3Crect x='15' y='9' width='2' height='14'/%3E%3Crect x='23' y='12' width='2' height='8'/%3E%3C/g%3E%3C/svg%3E" />
 <link rel="stylesheet" href="../style.css" />
 </head>
 
 <body>
 
-<header class="wrap casehead">
-  <a class="back" href="../index.html">← 全部案例</a>
-  <h1 class="case-title">换脸</h1>
-  <p class="case-claim">
-    用一张参考图替换视频中的人物 ID,同时保留原视频的人物动作与运镜。
-    效果优于 SD2.5 多次抽卡的最优结果。
-  </p>
-  <div class="metrics">
-    <div>
-      <div class="metric__value">优于 SD2.5</div>
-      <div class="metric__label">多次抽卡中的最优结果</div>
-    </div>
-    <div>
-      <div class="metric__value">保留原片</div>
-      <div class="metric__label">人物动作、运镜都不动</div>
-    </div>
-    <div>
-      <div class="metric__value">head 裁剪</div>
-      <div class="metric__label">参考图只喂人物头部</div>
-    </div>
+<header class="wrap wrap--wide casehead">
+  <div class="casehead__col">
+    <a class="back" href="../distillation/index.html">← 上一个:少步蒸馏</a>
+    <h1 class="case-title">A Robust Head-Swapping Model for Complex Scenes</h1>
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap wrap--wide">
 
-  <!-- ── 对照 ───────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">对照</h2>
-
-    <!-- 替换:input_video.mp4 / ref_img / ours / sd2.5
-         side_by_side2.mp4、side_by_side3.mp4 可以直接整段放在最上面 -->
-    <div class="compare">
-      <div>
-        <div class="slot slot--reel">输入视频</div>
-        <p class="compare__label">原片</p>
-      </div>
-      <div>
-        <div class="slot slot--reel">参考图</div>
-        <p class="compare__label">要换成的人物</p>
-      </div>
-      <div>
-        <div class="slot slot--reel">本方法</div>
-        <p class="compare__label">输出</p>
-      </div>
-      <div>
-        <div class="slot slot--reel">SD2.5</div>
-        <p class="compare__label">多次抽卡取最优</p>
-      </div>
+  <!-- ── 首屏:三条四路对照条,上下摞起来 ───────────────────── -->
+  <div class="hero-media">
+    <div class="stack">
+      <video class="reel reel--64x9" src="media/results1.mp4"
+             muted loop playsinline preload="metadata"></video>
+      <video class="reel reel--64x9" src="media/results2.mp4"
+             muted loop playsinline preload="metadata"></video>
+      <video class="reel reel--64x9" src="media/results3.mp4"
+             muted loop playsinline preload="metadata"></video>
     </div>
-    <p class="caption">
-      从左到右、从上到下:输入视频、参考图、本方法、SD2.5 多次抽卡的最优结果。
-    </p>
+    <p class="caption">每条从左到右:input_video、ref_img、ours、sd2.5。点一下画面暂停或继续。</p>
+  </div>
+
+  <!-- ── Abs ────────────────────────────────────────────── -->
+  <section class="sec">
+    <h2 class="sec__title">Abs</h2>
+    <div class="prose">
+      <p>基于MiniMax-H3、AddGuideNode和构造的数据实现的稳定头部替换</p>
+    </div>
   </section>
 
-  <!-- ── 难点 ───────────────────────────────────────────── -->
+  <!-- ── Key technologies ───────────────────────────────── -->
   <section class="sec">
-    <h2 class="sec__title">难的不是换脸,是只换脸</h2>
+    <h2 class="sec__title">Key technologies</h2>
+
+    <h3 class="sub">2.1 data</h3>
     <div class="prose">
       <p>
-        模型很容易把"换一个人"理解成"重画这段视频":人物 ID 是对了,
-        但动作、运镜、背景全被重新生成一遍,成片就不能用了。
-        实际生产里还出现过更隐蔽的失败——<strong>连发型一起换掉了</strong>。
+        我们在一阶段先是基于高质量单人口型数据，训练了一个mask-based lip-generator，该模型基于
+        I<sub>ref</sub> + masked V<sub>cond</sub> 实现口型修改。初始化自 wan22 5b，音频编码器使用 wav2vec2，
+        以 cross-attn 的形式实现音频注入。训练期间，视频长度仅为 25 帧，并通过前缀替换实现 81 帧视频的生成，
+        共训练 28k step。训练后，基于该模型生成近 200k 对 81 帧视频，并经过筛选保留 110k+ 对
+      </p>
+    </div>
+
+    <div class="samples" data-samples>
+      <div class="samples__tabs" role="group" aria-label="选择数据样例">
+        <button class="samples__tab is-active" type="button" aria-pressed="true" data-samples-tab>data1</button>
+        <button class="samples__tab" type="button" aria-pressed="false" data-samples-tab>data2</button>
+      </div>
+      <div class="samples__stage samples__stage--32x9">
+        <div class="samples__slide is-active">
+          <video class="reel" src="media/data1.mp4"
+                 muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="samples__slide">
+          <video class="reel" src="media/data2.mp4"
+                 muted loop playsinline preload="metadata"></video>
+        </div>
+      </div>
+    </div>
+    <p class="caption">左:原片;右:用开源 faceswap 模型替换过人物 ID 的输入。点一下画面暂停或继续。</p>
+
+    <h3 class="sub">2.2 training</h3>
+    <div class="prose">
+      <p>
+        基于配对数据训练headswap模型，初始化自h3 ref2va权重，后训练使用lora进行微调。
+        思考了微调原生ref2va和comfyui节点的微调效果，并对训练数据分布中的少量数据，
+        参考directswap进行构造。
       </p>
     </div>
   </section>
 
-  <!-- ── 数据 ───────────────────────────────────────────── -->
+  <!-- ── Training logs ──────────────────────────────────── -->
   <section class="sec">
-    <h2 class="sec__title">数据:先造假的,再把它反过来用</h2>
+    <h2 class="sec__title">Training logs</h2>
     <div class="prose">
       <p>
-        核心思路是<strong>反转数据</strong>:真实数据作为训练 GT,合成数据作为输入,
-        参考图取真实数据中的一帧。这样模型学到的是"怎么从被换过的版本,还原回真的那个人"。
-      </p>
-    </div>
-    <ol class="steps">
-      <li>
-        <div>
-          <div class="steps__title">收集人物说话视频</div>
-          <p class="steps__body">
-            来源于嘴型任务的数据和公司自有数据,筛选流程与嘴型基本一致。
-          </p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <div class="steps__title">按人物 ID 聚类</div>
-          <p class="steps__body">
-            把同一个人物的片段聚在一起,后面才能跨人物配对。
-          </p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <div class="steps__title">做 ID 交错式的数据对</div>
-          <p class="steps__body">
-            (人物 A 的视频,人物 B 的参考图)—— 参考图从别的人物那里取。
-          </p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <div class="steps__title">用开源 faceswap 模型替换</div>
-          <p class="steps__body">
-            只换脸,不动其他内容,得到"被换过的输入"。
-          </p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <div class="steps__title">按修改效果筛一遍</div>
-          <p class="steps__body">
-            过滤掉人物 ID 根本没被改动的数据对——这类样本会把模型教坏。
-          </p>
-        </div>
-      </li>
-    </ol>
-  </section>
-
-  <!-- ── 三次尝试 ───────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">三次尝试,前两次都没成</h2>
-
-    <div class="ledger">
-
-      <div class="entry">
-        <p class="entry__name">先测基模,再上 LoRA</p>
-        <div class="row">
-          <span class="row__key">前提</span>
-          <p class="row__val">
-            H3 的 ref2va 原生支持编辑,所以先做了一组验证,看基模本身能做到什么程度。
-          </p>
-        </div>
-        <div class="row">
-          <span class="row__key">做法</span>
-          <p class="row__val">直接上 LoRA 做初步测试,600 iter 后评测。</p>
-        </div>
-        <div class="row">
-          <span class="row__key">现象</span>
-          <p class="row__val">有改进,但在<strong>大量遮挡</strong>的测试片段里能力明显不足。</p>
-        </div>
-      </div>
-
-      <div class="entry">
-        <p class="entry__name">补换头数据,再训一版</p>
-        <div class="row">
-          <span class="row__key">判断</span>
-          <p class="row__val">
-            初步训练里发现 H3 对训练数据<strong>很敏感</strong>:上一步能实现部分修改,
-            其实是因为训练数据里提高了运动数据的占比。而生产里出现替换发型的情况,
-            说明模型没有真正理解"该改哪里"。
-          </p>
-        </div>
-        <div class="row">
-          <span class="row__key">做法</span>
-          <p class="row__val">
-            加入换头数据,采用刚开源的换头数据集 HeadSwapBench。
-          </p>
-        </div>
-        <div class="row">
-          <span class="row__key">现象</span>
-          <p class="row__val">还是不好,基本没有改进。</p>
-        </div>
-        <div class="row">
-          <span class="row__key">判断</span>
-          <p class="row__val">
-            问题不在数据量,而在<strong>条件是怎么注入的</strong>。继续加数据只是在同一条错误的路上堆成本。
-          </p>
-        </div>
-      </div>
-
-      <div class="entry">
-        <p class="entry__name">改用 addguide:把参考视频当 guide,并改 RoPE</p>
-        <div class="row">
-          <span class="row__key">做法</span>
-          <p class="row__val">
-            ComfyUI 在 H3 里提供了一个特殊节点 addguide:它修改 ref2va 的 pipeline,
-            把参考视频视为 guide,并改动 RoPE——<strong>把 guide 的位置编码置成与 target_video 相同</strong>。
-            嘴型任务里这种 RoPE 能提供<strong>柔性锚点</strong>,于是把训练 pipeline 改成这一套。
-          </p>
-        </div>
-        <div class="row">
-          <span class="row__key">附带</span>
-          <p class="row__val">
-            参考图不再喂整帧。在传统 ref2va 里人物 ID 图会被放大到 4K 左右,
-            而我们输入的是一整帧完整参考,除了人物 ID 还带着大量冗余信息,
-            所以<strong>只输入人物 head 部分的裁剪图</strong>。
-          </p>
-        </div>
-        <div class="row">
-          <span class="row__key">兼容</span>
-          <p class="row__val">
-            前面原生 ref2va 的训练里 audio 也加了进去;addguide 不支持参考音频,
-            所以把 target_audio 置为静音音频的编码结果,正常加噪,但
-            <strong>audio_loss_weight = 0</strong>。
-          </p>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ── 结果 ───────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">结果</h2>
-    <div class="prose">
-      <p>
-        最终结果优于 SD2.5 多次抽卡中的最优版本,
-        并且更好地保留了原视频的人物动作与运镜效果——这两点才是能交付的前提。
+        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">这里记录了</a>本项目训练周期内的方案迭代历史，原因分析和当时的思考
       </p>
     </div>
   </section>
 
   <nav class="pager">
     <a href="../distillation/index.html">← 上一个:少步蒸馏</a>
-    <a href="../index.html">全部案例</a>
+    <a href="../lip-editing/index.html">下一个:嘴型编辑 →</a>
   </nav>
 
   <footer class="footer">
@@ -235,6 +104,90 @@
   </footer>
 
 </main>
+
+<script>
+(function () {
+  // 一个"播放组":组里的视频同起同停。滚到可见自动播,划走就停,点画面切换。
+  function makePlayer(getVideos, hitArea) {
+    var playing = false;
+
+    function play() {
+      if (playing) return;
+      playing = true;
+      getVideos().forEach(function (video) {
+        video.muted = true;
+        video.loop = true;
+        var p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      });
+    }
+
+    function pause() {
+      playing = false;
+      getVideos().forEach(function (video) { video.pause(); });
+    }
+
+    hitArea.addEventListener('click', function () {
+      if (playing) pause(); else play();
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) play(); else pause();
+        });
+      }, { threshold: 0.25 }).observe(hitArea);
+    } else {
+      play();
+    }
+
+    return { play: play, pause: pause, isPlaying: function () { return playing; } };
+  }
+
+  // 首屏:三条四路对照条,一起播
+  Array.prototype.forEach.call(document.querySelectorAll('.stack'), function (stack) {
+    makePlayer(function () {
+      return Array.prototype.slice.call(stack.querySelectorAll('video'));
+    }, stack);
+  });
+
+  // 2.1:data1 / data2 切换,同一时刻只有一条在画面上
+  Array.prototype.forEach.call(document.querySelectorAll('[data-samples]'), function (group) {
+    var slides = Array.prototype.slice.call(group.querySelectorAll('.samples__slide'));
+    var tabs = Array.prototype.slice.call(group.querySelectorAll('[data-samples-tab]'));
+    var stage = group.querySelector('.samples__stage');
+    if (!stage || slides.length < 2 || tabs.length !== slides.length) return;
+
+    var index = 0;
+    slides.forEach(function (slide, i) {
+      if (slide.classList.contains('is-active')) index = i;
+    });
+
+    var player = makePlayer(function () {
+      var video = slides[index].querySelector('video');
+      return video ? [video] : [];
+    }, stage);
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () {
+        if (i === index) return;
+
+        player.pause();
+        slides[index].classList.remove('is-active');
+        index = i;
+        slides[index].classList.add('is-active');
+
+        tabs.forEach(function (other, j) {
+          other.classList.toggle('is-active', j === index);
+          other.setAttribute('aria-pressed', j === index ? 'true' : 'false');
+        });
+
+        player.play();
+      });
+    });
+  });
+})();
+</script>
 
 </body>
 </html>

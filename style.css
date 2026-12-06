@@ -54,7 +54,8 @@ a { color: inherit; }
   padding-inline: clamp(1.25rem, 5vw, 2rem);
 }
 
-.wrap--wide { max-width: 960px; }
+/* 案例页的宽度旋钮:想让视频更大就调大这个值 */
+.wrap--wide { max-width: 1180px; }
 
 /* ── 页头(总览页) ──────────────────────────────────────── */
 
@@ -195,12 +196,65 @@ a { color: inherit; }
 /* 2:1 的模型输出片段:让容器比例跟着素材走,不裁切 */
 .reel--2x1 { aspect-ratio: 2 / 1; }
 
+/* 换脸页的对照条:横向拼好的多路画面,比例跟着素材走 */
+.reel--64x9 { aspect-ratio: 64 / 9; }   /* 四路:input / ref / ours / sd2.5 */
+.reel--32x9 { aspect-ratio: 32 / 9; }   /* 两路:原片 / 换脸后 */
+
+/* 几条对照条上下摞起来,中间留一条缝 */
+.stack { display: grid; gap: 0.75rem; }
+
+/* ── 架构图 ─────────────────────────────────────────────── */
+/* 图宽只受这一个数控制:两页共用。想让图小一点就把它改小(例如 860px),
+   两页会一起变小并保持居中。默认 1116px 就是 .wrap--wide 那一栏去掉左右页边后的宽度 */
+:root { --diagram-max: 800px; }
+
+/* 整张导出的 PNG:宽度跟着栏走,高度按原比例算,不裁不补 */
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: var(--diagram-max);
+  margin-inline: auto;
+}
+
+/* 窄栏页面(用 wrap 而不是 wrap--wide 的那几页)里的架构图:
+   可以比文字栏宽,左右各撑出去一截,最多撑到 --diagram-max。
+   图里的中文标注本来就小,收在 760px 的文字栏里会看不清。 */
+.wrap:not(.wrap--wide) {
+  /* 窗口还够宽时,这张图能占的宽度(.wrap--wide 内容宽);窗口窄了就贴着页边 */
+  --diagram-room: calc(min(1180px, 100vw) - 2 * clamp(1.25rem, 5vw, 2rem));
+}
+
+.wrap:not(.wrap--wide) .diagram {
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: none;
+  width: min(var(--diagram-room), var(--diagram-max));
+}
+
+/* 图下面的说明跟着图一起走,否则它的左边缘会缩回文字栏、和图错开 */
+.wrap:not(.wrap--wide) .diagram + .caption {
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: none;
+  width: min(var(--diagram-room), var(--diagram-max));
+}
+
 .caption {
   margin: 0.7rem 0 0;
   font-size: 0.8125rem;
   line-height: 1.65;
   color: var(--faint);
 }
+
+/* 一段正文和它下面的视频/图之间:不加这条两者会贴死 */
+.prose + .compare,
+.prose + .scan,
+.prose + .wipe,
+.prose + .stack,
+.prose + .slot { margin-top: 1.5rem; }
 
 /* ── 多路对照 ──────────────────────────────────────────── */
 
@@ -262,6 +316,7 @@ a { color: inherit; }
 
 .samples__stage--2x1  { aspect-ratio: 2 / 1; }
 .samples__stage--16x9 { aspect-ratio: 16 / 9; }
+.samples__stage--32x9 { aspect-ratio: 32 / 9; }   /* 换脸页的两路对照条 */
 
 /* 画面本身不做叠放装饰:切换是直接的,同一时刻只露出一段 */
 .samples__slide {
@@ -313,6 +368,9 @@ a { color: inherit; }
 }
 
 .sub + p { margin-top: 0.7rem; }
+
+/* 标题下面隔着 .prose 容器的情况(现在的写法都是这样),补同样的间距 */
+.sub + .prose { margin-top: 0.75rem; }
 
 /* ── 正文 ──────────────────────────────────────────────── */
 
@@ -542,15 +600,81 @@ a { color: inherit; }
 
 .scan {
   display: grid;
-  grid-template-columns: 0.62fr 1fr 1fr 1fr;
+  grid-template-columns: 0.42fr 1fr 1fr 1fr;
   gap: 0.75rem;
   align-items: start;
 }
 
 .scan__cell { min-width: 0; }
 
-/* 小窗比三路结果矮,下沉对齐,让四条说明文字落在同一行 */
-.scan__cell--input { align-self: end; }
+/* 小窗比三路结果矮,竖向居中,让四条说明文字落在同一行 */
+.scan__cell--input { align-self: center; }
+
+/* 横屏组:输入还是在左边的小窗,三路结果竖着排 */
+.scan--stack {
+  grid-template-columns: minmax(0, 0.24fr) minmax(0, 1fr);
+  max-width: 620px;
+  margin-inline: auto;
+  align-items: center;
+}
+
+/* ── 扫描对比(2.2):两段同机位视频叠起来,一条竖线来回扫 ──── */
+
+.wipe__stage {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 底层视频留在文档流里,高度由素材自己撑出来,不用写死比例 */
+.wipe__video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 上层盖住它,只露出竖线右边那部分,左边自然露出底层 */
+.wipe__video--top {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(0 0 0 50%);
+}
+
+.wipe__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+/* 竖线中间的握把:提示这条线可以拖 */
+.wipe__handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 50%;
+  background: rgba(17, 19, 24, 0.26);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.scan__stack { display: grid; gap: 0.75rem; }
+
+/* 两组素材之间留白 */
+.scan + .caption + .scan { margin-top: clamp(1.75rem, 4vw, 2.5rem); }
 
 .scan__frame {
   position: relative;
@@ -608,11 +732,145 @@ a { color: inherit; }
 
 .reel--9x16 { aspect-ratio: 9 / 16; }
 
-/* 这一页视频区放宽到 960,正文仍保持阅读宽度 */
-.wrap--wide .prose { max-width: 40rem; }
+/* ── 案例页:文字收在一条居中的窄栏里,视频和图保持整页宽 ──── */
+/* 文字栏宽 = 44rem(704px)。只改这一个数,页面上所有文字一起变宽变窄 */
+.wrap--wide .casehead__col,
+.wrap--wide .sec__title,
+.wrap--wide .sub,
+.wrap--wide .prose,
+.wrap--wide .caption {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+/* 段落不再单独限宽,交给上面那条栏宽 */
+.wrap--wide .prose p,
+.wrap--wide .prose ul { max-width: none; }
+
+/* ── 蒸馏页:480p 在左,teacher / student 上下叠在右边 ─────── */
+/* 左边 1fr、右边 2fr:右边每一格都比左边的 480p 宽一倍,左边只作参考 */
+/* 只有这一个数字要调:把左边的 1fr 改大,480p 就跟着变大、右边跟着变小 */
+.scan--duo {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+/* 左列只有一条视频,高度撑不满一整列;摆在垂直中线上,上下留白才对称 */
+.scan--duo > .scan__cell { align-self: center; }
+
+/* 三路素材都是 1280×734(480p 那路是 864×496,比例一样) */
+.scan--duo .scan__frame { aspect-ratio: 1280 / 734; }
+
+/* 扫描线两端的注记,左右各一个,跟着各自那层视频走 */
+.wipe__tag {
+  position: absolute;
+  bottom: 0.6rem;
+  padding: 0.14rem 0.45rem;
+  border-radius: 3px;
+  background: rgba(17, 19, 24, 0.55);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
+.wipe__tag--left  { left: 0.6rem; }
+.wipe__tag--right { right: 0.6rem; }
+
+/* 右上角暂停键:停住来回扫的竖线,也停住两边视频 */
+/* 下角被两个 tag 占了,只能放上面 */
+.wipe__toggle {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  padding: 0.16rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+  background: rgba(17, 19, 24, 0.55);
+  color: rgba(255, 255, 255, 0.92);
+  font: inherit;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.wipe__toggle:hover { background: rgba(17, 19, 24, 0.82); }
+.wipe__toggle:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: 2px; }
+.wipe__toggle[aria-pressed='true'] { border-color: rgba(255, 255, 255, 0.62); }
+
+/* ── 蒸馏页:teacher 每一步的 x0 预测 ───────────────────── */
+/* 上面是大图,下面是 13 张缩略图当进度条,点哪张看哪张 */
+.stills { margin-top: 1.5rem; }
+
+.stills__stage {
+  position: relative;
+  background: #000;
+  aspect-ratio: 1600 / 918;   /* 帧的原始比例,别改,否则会留黑边 */
+}
+
+.stills__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.stills__rail {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.stills__thumb {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0.42;
+  transition: opacity 140ms ease;
+}
+
+.stills__thumb img { width: 100%; height: auto; }
+
+.stills__thumb:hover { opacity: 0.75; }
+
+.stills__thumb.is-active { opacity: 1; }
+
+/* 当前这张加一圈细线,不靠亮度差也能一眼认出来 */
+.stills__thumb.is-active img { box-shadow: 0 0 0 1px var(--ink); }
+
+/* 数字要等宽,切换时标签不会左右跳 */
+.stills__readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+.stills__step { color: var(--muted); }
+
+/* 帧序列和它下面那段正文之间要有间隔,否则会贴死 */
+.stills + .prose { margin-top: 1.75rem; }
 
 @media (max-width: 680px) {
   .scan { gap: 0.35rem; }
-  .scan--wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 竖屏组:小窗单独占一行,三路结果换到下一行 */
+  .scan--portrait { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scan--portrait .scan__cell--input { grid-column: 1 / -1; width: 34%; }
+  .scan--stack { grid-template-columns: minmax(0, 0.3fr) minmax(0, 1fr); gap: 0.35rem; }
+  .scan__stack { gap: 0.35rem; }
+  /* 窄屏放不下 2:1 的双栏:480p 单独一行,teacher / student 并排到下一行 */
+  .scan--duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+  .scan--duo > .scan__cell { grid-column: 1 / -1; width: 72%; justify-self: center; }
+  .scan--duo .scan__stack { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scan .compare__label { font-size: 0.6875rem; line-height: 1.45; }
+  /* 13 张缩略图一行放不下,拆成两行 */
+  .stills__rail { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 }

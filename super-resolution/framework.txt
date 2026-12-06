@@ -11,7 +11,7 @@ Key technologies
 
 2.1 dataset
 数据来源于内部影视数据和开源图像/视频超分数据集，经美学、抖动、光流三重过滤（参考了dove论文中描述的流水线），获得4K分辨率视频4200+样本，4K图像600+样本。考虑到该系列论文所述的数据量，不再做额外补充
-（这里直接放videos/vsr/data里的视频）
+（这里直接放videos/vsr/data里的全部视频）
 
 2.2 stage-1 training
 一阶段在latent计算mse loss，将lq视为x0，hq视为x1。训练13k step后发现，一阶段训练效果锐度已足够、但画面非常光滑，几乎没有生成细节纹理，不自然
@@ -20,7 +20,7 @@ Key technologies
 
 2.3 stage-2 training
 二阶段需要decode到pixel space优化细节，并使用了特殊的初始化策略：直接沿用realesrgan（https://github.com/xinntao/Real-ESRGAN/blob/master/docs/model_zoo.md）的鉴别器，对单帧做对抗，最终得到锐度极高且画面连贯的视频超分效果
-（这里放videos/vsr/results里的视频）
+
 
 
 Training logs

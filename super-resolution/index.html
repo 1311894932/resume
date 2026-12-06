@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>One-Step video super-resolution — [你的名字]</title>
+<title>A One-Step Video Super-Resolution Model with High Fidelity and Rich Details — [你的名字]</title>
 <meta name="description" content="二阶段训练的单步视频超分:一阶段在 latent 上算 MSE,二阶段 decode 回 pixel space 加对抗。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='7' y='12' width='2' height='8'/%3E%3Crect x='15' y='9' width='2' height='14'/%3E%3Crect x='23' y='12' width='2' height='8'/%3E%3C/g%3E%3C/svg%3E" />
 <link rel="stylesheet" href="../style.css" />
@@ -12,8 +12,10 @@
 <body>
 
 <header class="wrap wrap--wide casehead">
-  <a class="back" href="../index.html">← 全部案例</a>
-  <h1 class="case-title">One-Step video super-resolution</h1>
+  <div class="casehead__col">
+    <a class="back" href="../lip-editing/index.html">← 上一个:嘴型编辑</a>
+    <h1 class="case-title">A One-Step Video Super-Resolution Model with High Fidelity and Rich Details</h1>
+  </div>
 </header>
 
 <main class="wrap wrap--wide">
@@ -60,6 +62,52 @@
 
     </div>
     <p class="caption">把鼠标移到画面上:三个圆形透镜显示同一位置的原生像素,左边小窗标出正在看的那一块。点击画面暂停。</p>
+
+    <!-- ── 第二组:横屏素材,输入在左,三路结果上下排列 ───────── -->
+    <div class="scan scan--wide scan--stack">
+
+      <div class="scan__cell scan__cell--input">
+        <div class="scan__frame">
+          <video class="scan__video" src="media/vsr-mouse-input.mp4"
+                 muted loop playsinline preload="metadata"></video>
+          <span class="scan__mark" aria-hidden="true"></span>
+        </div>
+        <p class="compare__label">输入 · 低清</p>
+      </div>
+
+      <div class="scan__stack">
+
+        <div class="scan__cell">
+          <div class="scan__frame">
+            <video class="scan__video" src="media/vsr-mouse-open.mp4"
+                   muted loop playsinline preload="metadata"></video>
+            <canvas class="scan__lens" aria-hidden="true"></canvas>
+          </div>
+          <p class="compare__label">开源 SOTA · swiftvr</p>
+        </div>
+
+        <div class="scan__cell">
+          <div class="scan__frame">
+            <video class="scan__video" src="media/vsr-mouse-topaz.mp4"
+                   muted loop playsinline preload="metadata"></video>
+            <canvas class="scan__lens" aria-hidden="true"></canvas>
+          </div>
+          <p class="compare__label">商用 · Topaz</p>
+        </div>
+
+        <div class="scan__cell">
+          <div class="scan__frame">
+            <video class="scan__video" src="media/vsr-mouse-ours.mp4"
+                   muted loop playsinline preload="metadata"></video>
+            <canvas class="scan__lens" aria-hidden="true"></canvas>
+          </div>
+          <p class="compare__label">本方法 · 单步 4K</p>
+        </div>
+
+      </div>
+
+    </div>
+    <p class="caption">同一位置、同一倍率下的三路放大结果。毛发这类高频细节是差别最大的地方。</p>
   </div>
 
   <!-- ── Abs ────────────────────────────────────────────── -->
@@ -76,11 +124,10 @@
   <section class="sec">
     <h2 class="sec__title">Key technologies</h2>
 
-    <!-- 流程图占位:做好后整块换成
-         <img class="reel" src="media/pipeline.svg" alt="数据筛选 → 一阶段 latent space 训练 → 二阶段 pixel space 训练" /> -->
-    <div class="slot slot--flow">
-      流程图 · 数据筛选 → 一阶段 latent space 训练 → 二阶段 pixel space 训练
-    </div>
+    <img class="diagram" src="media/pipeline.png" width="1082" height="474"
+         loading="lazy" decoding="async"
+         alt="训练架构:数据筛选 → 一阶段 latent space 训练 → 二阶段 pixel space 训练" />
+    <p class="caption">数据筛选 → 一阶段 latent space 训练 → 二阶段 pixel space 训练</p>
 
     <h3 class="sub">2.1 dataset</h3>
     <div class="prose">
@@ -106,19 +153,16 @@
       </p>
     </div>
 
-    <div class="compare compare--pair">
-      <div>
-        <video class="reel reel--9x16" src="media/vsr-stage1-a.mp4"
+    <div class="wipe">
+      <div class="wipe__stage">
+        <video class="wipe__video" src="media/vsr-stage1-crop.mp4"
                muted loop playsinline preload="metadata"></video>
-        <p class="compare__label">stage-1 · latent MSE</p>
-      </div>
-      <div>
-        <video class="reel reel--9x16" src="media/vsr-dog-ours.mp4"
+        <video class="wipe__video wipe__video--top" src="media/vsr-ours-crop.mp4"
                muted loop playsinline preload="metadata"></video>
-        <p class="compare__label">最终结果 · 二阶段</p>
+        <span class="wipe__line" aria-hidden="true"><span class="wipe__handle"></span></span>
       </div>
     </div>
-    <p class="caption">左右分别是 stage-1 和最终结果。</p>
+    <p class="caption">左右分别是 stage-1 和最终结果。拖动中间的竖线来回扫。</p>
 
     <h3 class="sub">2.3 stage-2 training</h3>
     <div class="prose">
@@ -126,47 +170,6 @@
         二阶段需要decode到pixel space优化细节，并使用了特殊的初始化策略：直接沿用realesrgan（<a class="textlink" href="https://github.com/xinntao/Real-ESRGAN/blob/master/docs/model_zoo.md">https://github.com/xinntao/Real-ESRGAN/blob/master/docs/model_zoo.md</a>）的鉴别器，对单帧做对抗，最终得到锐度极高且画面连贯的视频超分效果
       </p>
     </div>
-
-    <div class="scan scan--wide">
-
-      <div class="scan__cell scan__cell--input">
-        <div class="scan__frame">
-          <video class="scan__video" src="media/vsr-mouse-input.mp4"
-                 muted loop playsinline preload="metadata"></video>
-          <span class="scan__mark" aria-hidden="true"></span>
-        </div>
-        <p class="compare__label">输入 · 低清</p>
-      </div>
-
-      <div class="scan__cell">
-        <div class="scan__frame">
-          <video class="scan__video" src="media/vsr-mouse-open.mp4"
-                 muted loop playsinline preload="metadata"></video>
-          <canvas class="scan__lens" aria-hidden="true"></canvas>
-        </div>
-        <p class="compare__label">开源 SOTA · swiftvr</p>
-      </div>
-
-      <div class="scan__cell">
-        <div class="scan__frame">
-          <video class="scan__video" src="media/vsr-mouse-topaz.mp4"
-                 muted loop playsinline preload="metadata"></video>
-          <canvas class="scan__lens" aria-hidden="true"></canvas>
-        </div>
-        <p class="compare__label">商用 · Topaz</p>
-      </div>
-
-      <div class="scan__cell">
-        <div class="scan__frame">
-          <video class="scan__video" src="media/vsr-mouse-ours.mp4"
-                 muted loop playsinline preload="metadata"></video>
-          <canvas class="scan__lens" aria-hidden="true"></canvas>
-        </div>
-        <p class="compare__label">本方法 · 单步 4K</p>
-      </div>
-
-    </div>
-    <p class="caption">同一位置、同一倍率下的三路放大结果。毛发这类高频细节是差别最大的地方。</p>
   </section>
 
   <!-- ── Training logs ──────────────────────────────────── -->
@@ -174,8 +177,7 @@
     <h2 class="sec__title">Training logs</h2>
     <div class="prose">
       <p>
-        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc</a>
-        记录了本项目训练周期内的方案迭代历史，原因分析和当时的思考
+        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">这里记录了</a>本项目训练周期内的方案迭代历史，原因分析和当时的思考
       </p>
     </div>
   </section>

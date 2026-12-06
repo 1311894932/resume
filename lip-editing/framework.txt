@@ -7,11 +7,11 @@ Abs
 
 Key technologies 
 （这里最好有一个流程图，数据筛选、一阶段mask训练、二阶段editor训练，我还在做）
-2.1 stage-1 training
+2.1 mask-based lip-generator
 我们在一阶段先是基于高质量单人口型数据，训练了一个mask-based lip-generator，该模型基于I_{ref}+masked V_{cond}实现口型修改。初始化自wan22 5b，音频编码器使用wav2vec2，以cross-attn的形式实现音频注入。训练期间，视频长度仅为25帧，并通过前缀替换实现81帧视频的生成，共训练28k step。训练后，基于该模型生成近200k对81帧视频，并经过筛选保留110k+对
 （这里放videos/lipdub/stage1里的视频）
 
-2.2 stage-2 training
+2.2 mask-free lip-editor
 基于配对数据训练mask-free lip-editor，将完整的条件视频和目标视频时序拼接输入模型，模型由wan22 5b初始化。参考ominicontrol（https://arxiv.org/abs/2411.15098），将3D ROPE改为temporally-aligned but spatially-shifted，以此提供soft anchor-frames
 训练4k steps即可实现修改，为进一步加强人物id的一致性，decode into pixel space，加上了identity loss，额外训练50 steps，增强了眼部一致性
 

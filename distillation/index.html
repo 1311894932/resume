@@ -3,169 +3,211 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>少步蒸馏 — [你的名字]</title>
-<meta name="description" content="把多步视频超分蒸馏成 4 步:DMD2 与去噪轨迹分析。" />
+<title>Few-Step Video Super-Resolution Model — [你的名字]</title>
+<meta name="description" content="把多步去噪的视频超分模型蒸馏成 few-step:沿用 DMD2 训练架构,可视化 teacher 每一步的预测,并把 shift 从 1 改到 5。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='7' y='12' width='2' height='8'/%3E%3Crect x='15' y='9' width='2' height='14'/%3E%3Crect x='23' y='12' width='2' height='8'/%3E%3C/g%3E%3C/svg%3E" />
 <link rel="stylesheet" href="../style.css" />
 </head>
 
 <body>
 
-<header class="wrap casehead">
-  <a class="back" href="../index.html">← 全部案例</a>
-  <h1 class="case-title">少步蒸馏</h1>
-  <p class="case-claim">
-    把多步超分蒸馏成 4 步,细节少量损耗,整体加速约 2.8 倍。
-    时间步的分配没有照搬默认值,而是先看 teacher 的去噪轨迹再定。
-  </p>
-  <div class="metrics">
-    <div>
-      <div class="metric__value">≈ 2.8×</div>
-      <div class="metric__label">整体加速</div>
-    </div>
-    <div>
-      <div class="metric__value">4 步</div>
-      <div class="metric__label">蒸馏后的采样步数</div>
-    </div>
-    <div>
-      <div class="metric__value">shift 5</div>
-      <div class="metric__label">四步方案最终采用的时间步偏移</div>
-    </div>
+<header class="wrap wrap--wide casehead">
+  <div class="casehead__col">
+    <a class="back" href="../super-resolution/index.html">← 上一个:单步超分</a>
+    <h1 class="case-title">Few-Step Video Super-Resolution Model</h1>
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap wrap--wide">
 
-  <!-- ── 对照 ───────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">对照</h2>
+  <!-- ── 首屏:480p / teacher / student,鼠标处局部放大 ───────── -->
+  <div class="hero-media">
+    <div class="scan scan--duo">
 
-    <!-- 替换:480p.mp4 / 480p_output_4k.mp4 -->
-    <div class="compare">
-      <div>
-        <div class="slot slot--reel">输入 480p</div>
-        <p class="compare__label">低清原片</p>
+      <!-- 480p 单独占左边一大格,只有一条,所以比右边两条都大 -->
+      <div class="scan__cell">
+        <div class="scan__frame">
+          <video class="scan__video" src="media/distill-480p.mp4"
+                 muted loop playsinline preload="metadata"></video>
+          <canvas class="scan__lens" aria-hidden="true"></canvas>
+        </div>
+        <p class="compare__label">输入 · 480p</p>
       </div>
-      <div>
-        <div class="slot slot--reel">4 步蒸馏输出 4K</div>
-        <p class="compare__label">本方法</p>
+
+      <!-- 右边一列:teacher 和 student 上下堆叠 -->
+      <div class="scan__stack">
+
+        <div class="scan__cell">
+          <div class="scan__frame">
+            <video class="scan__video" src="media/distill-teacher.mp4"
+                   muted loop playsinline preload="metadata"></video>
+            <canvas class="scan__lens" aria-hidden="true"></canvas>
+          </div>
+          <p class="compare__label">teacher · 多步</p>
+        </div>
+
+        <div class="scan__cell">
+          <div class="scan__frame">
+            <video class="scan__video" src="media/distill-student.mp4"
+                   muted loop playsinline preload="metadata"></video>
+            <canvas class="scan__lens" aria-hidden="true"></canvas>
+          </div>
+          <p class="compare__label">student · 蒸馏后</p>
+        </div>
+
       </div>
+
     </div>
-    <p class="caption">
-      细节有少量损耗,但对毛发这类密集纹理,优于单步方案。
-    </p>
-  </section>
+    <p class="caption">把鼠标移到画面上:三个透镜显示同一位置的原生像素。点击画面暂停。</p>
+  </div>
 
-  <!-- ── 为什么 ─────────────────────────────────────────── -->
+  <!-- ── Abs ────────────────────────────────────────────── -->
   <section class="sec">
-    <h2 class="sec__title">为什么单步不够,还要再蒸馏一个</h2>
+    <h2 class="sec__title">Abs</h2>
     <div class="prose">
       <p>
-        单步超分的问题是<strong>细节相对还是少</strong>。多步去噪不一样:它从噪声出发,
-        每一步都能往画面里<strong>生成</strong>一些原本不存在的东西,
-        所以对动物毛发这类需要密集纹理的视频更合适。
-      </p>
-      <p>
-        但多步的代价是速度。要做的就是把多步的能力压进很少的步数里。
+        多步去噪模型蒸馏为few-step，整体加速2.8倍
       </p>
     </div>
   </section>
 
-  <!-- ── 做法 ───────────────────────────────────────────── -->
+  <!-- ── Key Idea ───────────────────────────────────────── -->
   <section class="sec">
-    <h2 class="sec__title">做法</h2>
-    <ol class="steps">
-      <li>
-        <div>
-          <div class="steps__title">数据直接复用超分那一套</div>
-          <p class="steps__body">
-            不另做数据,沿用前面的 4K 视频与图像样本及三重过滤流程。
-          </p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <div class="steps__title">DMD2 蒸馏,不额外加 GAN loss</div>
-          <p class="steps__body">
-            4-step 训练跑通之后,细节有少量损耗——这一步先如实记下来,再去找损耗发生在哪儿。
-          </p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <div class="steps__title">回头查时间步分配</div>
-          <p class="steps__body">
-            没有继续加损失函数堆细节,而是先确认一件事:DMD 默认的时间步分配,是不是把步数用错了地方。
-          </p>
-        </div>
-      </li>
-    </ol>
-  </section>
-
-  <!-- ── 分析 ───────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">把 teacher 的每一步都画出来看</h2>
-
-    <div class="ledger">
-
-      <div class="entry">
-        <p class="entry__name">默认的均匀时间步分配</p>
-        <div class="row">
-          <span class="row__key">做法</span>
-          <p class="row__val">直接按 DMD 默认的均匀时间步分配训练 4 步模型。</p>
-        </div>
-        <div class="row">
-          <span class="row__key">现象</span>
-          <p class="row__val">细节有少量损耗,但看不出该往哪个方向补。</p>
-        </div>
-        <div class="row">
-          <span class="row__key">判断</span>
-          <p class="row__val">
-            均匀分配意味着<strong>默认高噪段和低噪段一样重要</strong>。
-            可这两段干的事显然不同,如果步数被分到了不干活的那一段,加多少损失函数都补不回来。
-          </p>
-        </div>
-      </div>
-
-      <div class="entry">
-        <p class="entry__name">可视化 teacher 的去噪轨迹</p>
-        <div class="row">
-          <span class="row__key">做法</span>
-          <p class="row__val">
-            把 teacher 每一个时间步预测出的 x0 都还原成图像,连起来看它到底在哪一段干活。
-          </p>
-        </div>
-        <div class="row">
-          <span class="row__key">发现</span>
-          <p class="row__val">
-            结果推翻了原先"细节在低噪段生成"的猜测:<strong>teacher 是在高噪声段完成"定轮廓 + 根据噪声生成纹理"</strong>的。
-          </p>
-        </div>
-        <div class="row">
-          <span class="row__key">改动</span>
-          <p class="row__val">
-            据此把四步方案的时间步偏移定为 <strong>shift=5</strong>,
-            把步数挪到真正承担工作的那一段,而不是让它均匀摊开。
-          </p>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ── 结果 ───────────────────────────────────────────── -->
-  <section class="sec">
-    <h2 class="sec__title">结果</h2>
+    <h2 class="sec__title">Key Idea</h2>
     <div class="prose">
       <p>
-        模型在生成细节上有少量损耗的前提下,整体加速约 <strong>2.8 倍</strong>。
-        对需要密集纹理的视频,保留下来的细节明显多于单步方案。
+        直接使用dmd2训练架构，并可视化teacher model在每一个step的预测结果
+      </p>
+    </div>
+
+    <!-- teacher 的 13 个 step,大图 + 缩略图,点哪张看哪张 -->
+    <div class="stills">
+      <div class="stills__stage">
+        <img class="stills__img" src="media/frames/s01.jpg"
+             alt="teacher 在 step 1、sigma 1.000 时的预测" />
+      </div>
+
+      <div class="stills__rail">
+
+        <button class="stills__thumb is-active" type="button"
+                data-src="media/frames/s01.jpg" data-step="1" data-sigma="1.000"
+                aria-label="step 1, sigma 1.000">
+          <img src="media/frames/s01.jpg" alt="" loading="lazy" />
+        </button>
+
+        <button class="stills__thumb" type="button"
+                data-src="media/frames/s02.jpg" data-step="5" data-sigma="0.900"
+                aria-label="step 5, sigma 0.900">
+          <img src="media/frames/s02.jpg" alt="" loading="lazy" />
+        </button>
+
+        <button class="stills__thumb" type="button"
+                data-src="media/frames/s03.jpg" data-step="9" data-sigma="0.800"
+                aria-label="step 9, sigma 0.800">
+          <img src="media/frames/s03.jpg" alt="" loading="lazy" />
+        </button>
+
+        <button class="stills__thumb" type="button"
+                data-src="media/frames/s04.jpg" data-step="13" data-sigma="0.700"
+                aria-label="step 13, sigma 0.700">
+          <img src="media/frames/s04.jpg" alt="" loading="lazy" />
+        </button>
+
+        <button class="stills__thumb" type="button"
+                data-src="media/frames/s05.jpg" data-step="17" data-sigma="0.600"
+                aria-label="step 17, sigma 0.600">
+          <img src="media/frames/s05.jpg" alt="" loading="lazy" />
+        </button>
+
+        <button class="stills__thumb" type="button"
+                data-src="media/frames/s06.jpg" data-step="21" data-sigma="0.500"
+                aria-label="step 21, sigma 0.500">
+          <img src="media/frames/s06.jpg" alt="" loading="lazy" />
+        </button>
+
+        <button class="stills__thumb" type="button"
+                data-src="media/frames/s07.jpg" data-step="25" data-sigma="0.400"
+                aria-label="step 25, sigma 0.400">
+          <img src="media/frames/s07.jpg" alt="" loading="lazy" />
+        </button>
+
+        <button class="stills__thumb" type="button"
+                data-src="media/frames/s08.jpg" data-step="28" data-sigma="0.300"
+                aria-label="step 28, sigma 0.300">
+          <img src="media/frames/s08.jpg" alt="" loading="lazy" />
+        </button>
+
+        <button class="stills__thumb" type="button"
+                data-src="media/frames/s09.jpg" data-step="33" data-sigma="0.200"
+                aria-label="step 33, sigma 0.200">
+          <img src="media/frames/s09.jpg" alt="" loading="lazy" />
+        </button>
+
+        <button class="stills__thumb" type="button"
+                data-src="media/frames/s10.jpg" data-step="37" data-sigma="0.100"
+                aria-label="step 37, sigma 0.100">
+          <img src="media/frames/s10.jpg" alt="" loading="lazy" />
+        </button>
+
+        <button class="stills__thumb" type="button"
+                data-src="media/frames/s11.jpg" data-step="38" data-sigma="0.075"
+                aria-label="step 38, sigma 0.075">
+          <img src="media/frames/s11.jpg" alt="" loading="lazy" />
+        </button>
+
+        <button class="stills__thumb" type="button"
+                data-src="media/frames/s12.jpg" data-step="39" data-sigma="0.050"
+                aria-label="step 39, sigma 0.050">
+          <img src="media/frames/s12.jpg" alt="" loading="lazy" />
+        </button>
+
+        <button class="stills__thumb" type="button"
+                data-src="media/frames/s13.jpg" data-step="40" data-sigma="0.025"
+                aria-label="step 40, sigma 0.025">
+          <img src="media/frames/s13.jpg" alt="" loading="lazy" />
+        </button>
+
+      </div>
+
+      <p class="stills__readout">
+        <span class="stills__step">step 1 · σ 1.000</span>
+        <span>teacher 每一步预测的 x₀(第 0 帧)。点缩略图切换,也可以按左右方向键。</span>
+      </p>
+    </div>
+
+    <div class="prose">
+      <p>
+        根据可视化结果，将shift改为5，训练后再次测试：
+      </p>
+    </div>
+
+    <div class="wipe">
+      <div class="wipe__stage">
+        <video class="wipe__video" src="media/distill-shift1.mp4"
+               muted loop playsinline preload="metadata"></video>
+        <video class="wipe__video wipe__video--top" src="media/distill-shift5.mp4"
+               muted loop playsinline preload="metadata"></video>
+        <span class="wipe__tag wipe__tag--left" aria-hidden="true">shift 1</span>
+        <span class="wipe__tag wipe__tag--right" aria-hidden="true">shift 5</span>
+        <button class="wipe__toggle" type="button" aria-pressed="false">暂停</button>
+        <span class="wipe__line" aria-hidden="true"><span class="wipe__handle"></span></span>
+      </div>
+    </div>
+    <p class="caption">左边是 shift 1,右边是改成 5 之后的结果。拖动中间的竖线来回扫,右上角可以暂停。</p>
+  </section>
+
+  <!-- ── Training logs ──────────────────────────────────── -->
+  <section class="sec">
+    <h2 class="sec__title">Training logs</h2>
+    <div class="prose">
+      <p>
+        <a class="textlink" href="https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc">这里记录了</a>本项目训练周期内的方案迭代历史，原因分析和当时的思考
       </p>
     </div>
   </section>
 
   <nav class="pager">
-    <a href="../super-resolution/index.html">← 上一个:单步视频超分</a>
+    <a href="../super-resolution/index.html">← 上一个:单步超分</a>
     <a href="../face-swap/index.html">下一个:换脸 →</a>
   </nav>
 
@@ -175,6 +217,8 @@
   </footer>
 
 </main>
+
+<script src="../scan.js"></script>
 
 </body>
 </html>

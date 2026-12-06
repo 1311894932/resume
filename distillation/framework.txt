@@ -1,0 +1,19 @@
+### 本文用来描述当前项目的目标框架
+
+Few-Step Video Super-Resolution Model 
+（这里直接放videos/ditill里的3个视频，从左到右依次是480p-teacher-student，效果是放大镜）
+
+Abs
+多步去噪模型蒸馏为few-step，整体加速2.8倍
+
+Key Idea
+直接使用dmd2训练架构，去除gan loss，数据复用超分数据，可视化teacher model在每一个step的预测结果
+（这里放videos/distill/frames里面的帧，它是teacher model每一步生成视频的第0帧，我没想好如何体现出不同step的差异化）
+
+
+根据可视化结果，将shift改为5，训练后再次测试：
+（这里放shift1和shift5，效果就是扫来扫去的竖线）
+
+
+Training logs
+https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc记录了本项目训练周期内的方案迭代历史，原因分析和当时的思考

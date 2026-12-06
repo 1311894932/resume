@@ -1,0 +1,18 @@
+### 本文用来描述当前项目的目标框架
+
+A Robust Head-Swapping Model for Complex Scenes
+（这里直接放videos/faceswap/results里的视频，使用堆叠效果results1/2/3）
+Abs
+基于MiniMax-H3、AddGuideNode和构造的数据实现的稳定头部替换
+
+Key technologies 
+
+2.1 data
+我们在一阶段先是基于高质量单人口型数据，训练了一个mask-based lip-generator，该模型基于I_{ref}+masked V_{cond}实现口型修改。初始化自wan22 5b，音频编码器使用wav2vec2，以cross-attn的形式实现音频注入。训练期间，视频长度仅为25帧，并通过前缀替换实现81帧视频的生成，共训练28k step。训练后，基于该模型生成近200k对81帧视频，并经过筛选保留110k+对
+（这里放videos/faceswap/data里的视频，依旧是堆叠的data1/data2）
+
+2.2 training
+基于配对数据训练headswap模型，初始化自h3 ref2va权重，后训练使用lora进行微调。思考了微调原生ref2va和comfyui节点的微调效果，并对训练数据分布中的少量数据，参考directswap进行构造。
+
+Training logs
+https://my.feishu.cn/wiki/INhLwkmAsi1wnnk3gtNc3h5Nnqc记录了本项目训练周期内的方案迭代历史，原因分析和当时的思考
